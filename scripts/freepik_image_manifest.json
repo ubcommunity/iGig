@@ -1,0 +1,287 @@
+{
+  "services": [
+    {
+      "key": "brand-identity-system",
+      "title": "Create a modern brand identity system for your business",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/brand-identity",
+      "query_hint": "brand identity designer workspace",
+      "files": {
+        "thumbnail": "services/brand-identity-system/thumb.jpg",
+        "slider": [
+          "services/brand-identity-system/slide-1.jpg",
+          "services/brand-identity-system/slide-2.jpg",
+          "services/brand-identity-system/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "seo-growth-plan",
+      "title": "Build an SEO growth plan that lifts your search visibility",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/seo-marketing",
+      "query_hint": "seo strategy analytics laptop",
+      "files": {
+        "thumbnail": "services/seo-growth-plan/thumb.jpg",
+        "slider": [
+          "services/seo-growth-plan/slide-1.jpg",
+          "services/seo-growth-plan/slide-2.jpg",
+          "services/seo-growth-plan/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "technical-documentation",
+      "title": "Write clear technical documentation for your product or service",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/technical-writing",
+      "query_hint": "technical writer laptop product docs",
+      "files": {
+        "thumbnail": "services/technical-documentation/thumb.jpg",
+        "slider": [
+          "services/technical-documentation/slide-1.jpg",
+          "services/technical-documentation/slide-2.jpg",
+          "services/technical-documentation/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "marketing-video-editing",
+      "title": "Edit polished marketing and campaign videos for your brand",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/video-editing",
+      "query_hint": "video editing workstation marketing",
+      "files": {
+        "thumbnail": "services/marketing-video-editing/thumb.jpg",
+        "slider": [
+          "services/marketing-video-editing/slide-1.jpg",
+          "services/marketing-video-editing/slide-2.jpg",
+          "services/marketing-video-editing/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "responsive-business-website",
+      "title": "Design and build a responsive business website that converts",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/web-development",
+      "query_hint": "web development team workspace",
+      "files": {
+        "thumbnail": "services/responsive-business-website/thumb.jpg",
+        "slider": [
+          "services/responsive-business-website/slide-1.jpg",
+          "services/responsive-business-website/slide-2.jpg",
+          "services/responsive-business-website/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "professional-voice-over",
+      "title": "Record a clean professional voice over for ads and explainers",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/voice-over",
+      "query_hint": "voice over studio microphone",
+      "files": {
+        "thumbnail": "services/professional-voice-over/thumb.jpg",
+        "slider": [
+          "services/professional-voice-over/slide-1.jpg",
+          "services/professional-voice-over/slide-2.jpg",
+          "services/professional-voice-over/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "business-operations-workflows",
+      "title": "Set up streamlined operations and growth workflows for your team",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/business-consulting",
+      "query_hint": "business consulting meeting team",
+      "files": {
+        "thumbnail": "services/business-operations-workflows/thumb.jpg",
+        "slider": [
+          "services/business-operations-workflows/slide-1.jpg",
+          "services/business-operations-workflows/slide-2.jpg",
+          "services/business-operations-workflows/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "fashion-styling-direction",
+      "title": "Curate a modern fashion and styling direction for campaigns",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/fashion-styling",
+      "query_hint": "fashion stylist campaign set",
+      "files": {
+        "thumbnail": "services/fashion-styling-direction/thumb.jpg",
+        "slider": [
+          "services/fashion-styling-direction/slide-1.jpg",
+          "services/fashion-styling-direction/slide-2.jpg",
+          "services/fashion-styling-direction/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "data-reporting-pack",
+      "title": "Turn raw business data into an actionable reporting pack",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/data-analysis",
+      "query_hint": "data analytics dashboard report",
+      "files": {
+        "thumbnail": "services/data-reporting-pack/thumb.jpg",
+        "slider": [
+          "services/data-reporting-pack/slide-1.jpg",
+          "services/data-reporting-pack/slide-2.jpg",
+          "services/data-reporting-pack/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "architectural-concept-layouts",
+      "title": "Create concept drawings and presentation layouts for your project",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/architectural-design",
+      "query_hint": "architect blueprint presentation",
+      "files": {
+        "thumbnail": "services/architectural-concept-layouts/thumb.jpg",
+        "slider": [
+          "services/architectural-concept-layouts/slide-1.jpg",
+          "services/architectural-concept-layouts/slide-2.jpg",
+          "services/architectural-concept-layouts/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "ai-automation-systems",
+      "title": "Design practical AI automations for support, sales, and operations",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/artificial-intelligence-business",
+      "query_hint": "ai automation business workflow",
+      "files": {
+        "thumbnail": "services/ai-automation-systems/thumb.jpg",
+        "slider": [
+          "services/ai-automation-systems/slide-1.jpg",
+          "services/ai-automation-systems/slide-2.jpg",
+          "services/ai-automation-systems/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "commercial-photography",
+      "title": "Deliver polished commercial photos for products, people, and events",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/commercial-photography",
+      "query_hint": "commercial photography studio product shoot",
+      "files": {
+        "thumbnail": "services/commercial-photography/thumb.jpg",
+        "slider": [
+          "services/commercial-photography/slide-1.jpg",
+          "services/commercial-photography/slide-2.jpg",
+          "services/commercial-photography/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "custom-illustrations",
+      "title": "Create custom illustrations for campaigns, websites, and reports",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/digital-illustration",
+      "query_hint": "digital illustrator tablet workspace",
+      "files": {
+        "thumbnail": "services/custom-illustrations/thumb.jpg",
+        "slider": [
+          "services/custom-illustrations/slide-1.jpg",
+          "services/custom-illustrations/slide-2.jpg",
+          "services/custom-illustrations/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "social-campaign-management",
+      "title": "Plan and manage social campaigns that drive reach and leads",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/social-media-marketing",
+      "query_hint": "social media marketing team analytics",
+      "files": {
+        "thumbnail": "services/social-campaign-management/thumb.jpg",
+        "slider": [
+          "services/social-campaign-management/slide-1.jpg",
+          "services/social-campaign-management/slide-2.jpg",
+          "services/social-campaign-management/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "persuasive-copywriting",
+      "title": "Write persuasive copy for websites, email funnels, and brochures",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/copywriting",
+      "query_hint": "copywriter laptop workspace campaign brief",
+      "files": {
+        "thumbnail": "services/persuasive-copywriting/thumb.jpg",
+        "slider": [
+          "services/persuasive-copywriting/slide-1.jpg",
+          "services/persuasive-copywriting/slide-2.jpg",
+          "services/persuasive-copywriting/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "explainer-videos",
+      "title": "Produce concise explainer videos for launches and onboarding",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/explainer-video",
+      "query_hint": "storyboard explainer video production",
+      "files": {
+        "thumbnail": "services/explainer-videos/thumb.jpg",
+        "slider": [
+          "services/explainer-videos/slide-1.jpg",
+          "services/explainer-videos/slide-2.jpg",
+          "services/explainer-videos/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "mobile-app-prototype",
+      "title": "Prototype and build a mobile app experience for your service",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/mobile-app-development",
+      "query_hint": "mobile app design prototype team",
+      "files": {
+        "thumbnail": "services/mobile-app-prototype/thumb.jpg",
+        "slider": [
+          "services/mobile-app-prototype/slide-1.jpg",
+          "services/mobile-app-prototype/slide-2.jpg",
+          "services/mobile-app-prototype/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "market-research-insights",
+      "title": "Run targeted market research and turn it into strategic insights",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/market-research",
+      "query_hint": "market research team insights analytics",
+      "files": {
+        "thumbnail": "services/market-research-insights/thumb.jpg",
+        "slider": [
+          "services/market-research-insights/slide-1.jpg",
+          "services/market-research-insights/slide-2.jpg",
+          "services/market-research-insights/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "reporting-dashboards",
+      "title": "Build dashboards and visual reports your team can act on fast",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/business-dashboard",
+      "query_hint": "business dashboard analytics screen",
+      "files": {
+        "thumbnail": "services/reporting-dashboards/thumb.jpg",
+        "slider": [
+          "services/reporting-dashboards/slide-1.jpg",
+          "services/reporting-dashboards/slide-2.jpg",
+          "services/reporting-dashboards/slide-3.jpg"
+        ]
+      }
+    },
+    {
+      "key": "event-photography-gallery",
+      "title": "Cover corporate events and deliver an edited story-driven gallery",
+      "freepik_search": "https://www.freepik.com/free-photos-vectors/event-photography",
+      "query_hint": "corporate event photography conference",
+      "files": {
+        "thumbnail": "services/event-photography-gallery/thumb.jpg",
+        "slider": [
+          "services/event-photography-gallery/slide-1.jpg",
+          "services/event-photography-gallery/slide-2.jpg",
+          "services/event-photography-gallery/slide-3.jpg"
+        ]
+      }
+    }
+  ],
+  "sellers": [],
+  "users": [],
+  "posts": []
+}
