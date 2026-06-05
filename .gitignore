@@ -21,3 +21,6 @@ yarn-error.log
 # Server-placed artifacts that must never enter the repo
 default.php
 monarx-analyzer.php
+
+# SSH deploy key (never commit private keys)
+.deploy-keys/

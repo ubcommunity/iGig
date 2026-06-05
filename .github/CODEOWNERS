@@ -1,0 +1,15 @@
+# Code owners for iGig.
+# ADJUST these handles to the real ubcommunity/iGig maintainers.
+# A CODEOWNERS entry must reference an org member or team with repo access,
+# otherwise GitHub ignores it.
+
+# Default owner
+* @ngobiataariq
+
+# Domain ownership (suggested — refine as the team settles)
+/app/                @ngobiataariq
+/routes/             @ngobiataariq
+/database/           @ngobiataariq
+/resources/views/    @ngobiataariq
+/scripts/            @ngobiataariq
+/.github/            @ngobiataariq
