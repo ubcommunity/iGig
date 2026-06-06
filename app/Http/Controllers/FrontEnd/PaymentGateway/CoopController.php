@@ -40,6 +40,14 @@ class CoopController extends Controller
             return redirect()->back()->with('error', 'Please enter a valid Kenyan phone number for Co-op payment.')->withInput();
         }
 
+        // Idempotency: if this client already has an in-flight STK push, send
+        // them back to its waiting page instead of firing a second prompt. Stops
+        // a double-click / form resubmit from charging the buyer twice.
+        $inflight = $this->findInflightPayment($request);
+        if ($inflight) {
+            return redirect()->route('payments.coop.wait', ['reference' => $inflight->reference]);
+        }
+
         // Fields stored on the order/invoice once payment is confirmed.
         $data['currencyText'] = $currencyInfo->base_currency_text;
         $data['currencyTextPosition'] = $currencyInfo->base_currency_text_position;
@@ -112,6 +120,37 @@ class CoopController extends Controller
         $request->session()->push('coop_payment_refs', $reference);
 
         return redirect()->route('payments.coop.wait', ['reference' => $reference]);
+    }
+
+    /**
+     * The most recent still-pending STK push attributable to this client
+     * (authenticated user, or the session that initiated it for guests), within
+     * a short window covering the live prompt. Null if none — including when we
+     * cannot attribute any in-flight push to this client.
+     */
+    protected function findInflightPayment(Request $request): ?CoopStkPayment
+    {
+        $userId = optional(auth('web')->user())->id;
+        $sessionRefs = array_values((array) $request->session()->get('coop_payment_refs', []));
+
+        if (! $userId && empty($sessionRefs)) {
+            return null;
+        }
+
+        return CoopStkPayment::query()
+            ->whereIn('status', ['initiated', 'pending'])
+            ->where('created_at', '>=', now()->subSeconds(120))
+            ->where(function ($q) use ($userId, $sessionRefs) {
+                $q->whereRaw('1 = 0');
+                if ($userId) {
+                    $q->orWhere('user_id', $userId);
+                }
+                if (! empty($sessionRefs)) {
+                    $q->orWhereIn('reference', $sessionRefs);
+                }
+            })
+            ->latest('id')
+            ->first();
     }
 
     /**

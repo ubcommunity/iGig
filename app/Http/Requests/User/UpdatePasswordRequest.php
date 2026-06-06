@@ -4,6 +4,7 @@ namespace App\Http\Requests\User;
 
 use App\Rules\MatchOldPasswordRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class UpdatePasswordRequest extends FormRequest
 {
@@ -29,7 +30,7 @@ class UpdatePasswordRequest extends FormRequest
         'required',
         new MatchOldPasswordRule('user')
       ],
-      'new_password' => 'required|confirmed',
+      'new_password' => ['required', 'confirmed', Password::defaults()],
       'new_password_confirmation' => 'required'
     ];
   }

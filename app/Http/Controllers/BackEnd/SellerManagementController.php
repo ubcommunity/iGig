@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Mews\Purifier\Facades\Purifier;
 
 class SellerManagementController extends Controller
@@ -97,7 +98,7 @@ class SellerManagementController extends Controller
         $rules = [
             'username' => "required|unique:sellers|not_in:$admin_username",
             'email' => 'required|email|unique:sellers',
-            'password' => 'required|min:6',
+            'password' => ['required', Password::defaults()],
         ];
         if ($request->hasFile('photo')) {
             $rules['photo'] = 'mimes:png,jpeg,jpg|dimensions:min_width=100,max_width=100,min_width=100,min_height=100';
