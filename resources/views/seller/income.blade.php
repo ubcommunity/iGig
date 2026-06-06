@@ -18,6 +18,21 @@
     </ul>
   </div>
 
+  @php $platformFee = rtrim(rtrim((string) (\App\Models\BasicSettings\Basic::value('tax') ?? 0), '0'), '.'); @endphp
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="mb-2">{{ __('How your earnings work') }}</h5>
+          <p class="mb-1">{{ __('You receive your full listed price for every completed order — the platform fee is never deducted from your earnings.') }}</p>
+          <p class="mb-0 text-muted">
+            {{ __('Buyers pay your price plus a') }} {{ $platformFee }}% {{ __('iGig service fee added on top, which keeps the marketplace running.') }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="row">
     <div class="col-md-12">
       <div class="card">
