@@ -355,6 +355,16 @@
           </li>
         @endif
 
+        {{-- admin activity / audit trail (super admin only) --}}
+        @if (is_null($roleInfo))
+          <li class="nav-item @if (request()->routeIs('admin.audit_logs')) active @endif">
+            <a href="{{ route('admin.audit_logs') }}">
+              <i class="fal fa-history"></i>
+              <p>{{ __('Activity Log') }}</p>
+            </a>
+          </li>
+        @endif
+
         {{-- qr code --}}
         @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('QR Codes', $rolePermissions)))
           <li

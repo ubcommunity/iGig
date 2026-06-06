@@ -8,9 +8,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('/admin')->middleware(['auth:admin', 'flush.public.cache'])->group(function () {
+Route::prefix('/admin')->middleware(['auth:admin', 'flush.public.cache', 'admin.audit'])->group(function () {
   // admin redirect to dashboard route
   Route::get('/dashboard', 'BackEnd\AdminController@redirectToDashboard')->name('admin.dashboard');
+
+  // admin activity / audit trail (read-only)
+  Route::get('/audit-logs', 'BackEnd\AdminAuditLogController@index')->name('admin.audit_logs');
   Route::get('/transcation', 'BackEnd\AdminController@transcation')->name('admin.transcation')->middleware('permission:Transactions');
 
   // change admin-panel theme (dark/light) route

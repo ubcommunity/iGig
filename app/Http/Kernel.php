@@ -80,5 +80,6 @@ class Kernel extends HttpKernel
     'EmailStatus' => \App\Http\Middleware\EmailStatus::class,
     'limit_check' => \App\Http\Middleware\LimitCheckPermission::class,
     'twofactor.stepup' => \App\Http\Middleware\EnsureTwoFactorStepUp::class,
+    'admin.audit' => \App\Http\Middleware\LogAdminActivity::class,
   ];
 }
