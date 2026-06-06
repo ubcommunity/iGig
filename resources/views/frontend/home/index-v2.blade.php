@@ -29,15 +29,20 @@
                   {{ $heroInfo->title }}
                 </h1>
               @else
-                <h1>{{ 'Build faster with trusted African talent' }}</h1>
+                <h1>{{ __('Find Work. Hire Talent. Get Paid Fast.') }}</h1>
               @endif
               @if (!empty($heroInfo->text))
                 <p class="text">{{ $heroInfo->text }}</p>
               @else
                 <p class="text">
-                  {{ 'Find vetted specialists across brand, web, marketing, content, data, and operations. Brief once, compare clearly, and move from need to delivery without the usual hiring drag.' }}
+                  {{ __('Kenya\'s freelance marketplace for SMEs, job seekers, and gig specialists. Hire local talent, find online jobs in Kenya, and manage project work with M-Pesa-ready workflows.') }}
                 </p>
               @endif
+              <div class="d-flex flex-wrap gap-2 mt-30">
+                <a href="{{ route('services') }}" class="btn btn-lg btn-primary radius-sm">{{ __('Hire a Freelancer') }}</a>
+                <a href="{{ route('user.signup.form', ['mode' => 'gig-freelancer']) }}"
+                  class="btn btn-lg btn-outline radius-sm">{{ __('Start Freelancing') }}</a>
+              </div>
               <div class="banner-form mt-40">
                 <div class="form-wrapper shadow-md">
                   <form action="{{ route('services') }}" method="GET">
@@ -88,6 +93,8 @@
     </div>
   </section>
   <!-- Home-area end -->
+
+  @includeIf('frontend.home.partials.trust-positioning')
 
   <!-- Category-area start -->
   @if ($secInfo->service_category_section_status == 1)
