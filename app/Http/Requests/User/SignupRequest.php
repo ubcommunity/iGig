@@ -50,8 +50,8 @@ class SignupRequest extends FormRequest
       'company_phone' => 'required_if:profile_mode,employer|nullable|max:255',
       'country' => 'required_if:profile_mode,employer|nullable|max:255',
       'address' => 'required_if:profile_mode,employer|nullable',
-      'terms_accepted' => 'exclude_unless:profile_mode,employer|required|accepted',
-      'privacy_accepted' => 'exclude_unless:profile_mode,employer|required|accepted',
+      'terms_accepted' => 'required|accepted',
+      'privacy_accepted' => 'required|accepted',
       'g-recaptcha-response' => ($recaptchaStatus == 1) ? 'required|captcha' : ''
     ];
   }
