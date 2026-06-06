@@ -5,6 +5,7 @@ namespace App\Http\Controllers\FrontEnd\ClientService;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\FrontEnd\MiscellaneousController;
 use App\Http\Controllers\FrontEnd\PaymentGateway\AuthorizeNetController;
+use App\Http\Controllers\FrontEnd\PaymentGateway\CoopController;
 use App\Http\Controllers\FrontEnd\PaymentGateway\FlutterwaveController;
 use App\Http\Controllers\FrontEnd\PaymentGateway\InstamojoController;
 use App\Http\Controllers\FrontEnd\PaymentGateway\MercadoPagoController;
@@ -197,6 +198,10 @@ class OrderProcessController extends Controller
         $authorizenet = new AuthorizeNetController();
 
         return $authorizenet->index($request, $allData, 'service');
+      } else if ($request['gateway'] == 'coop') {
+        $coop = new CoopController();
+
+        return $coop->index($request, $allData, 'service');
       } else {
         $offline = new OfflineController();
 

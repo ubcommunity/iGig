@@ -24,6 +24,11 @@ class Kernel extends ConsoleKernel
    */
   protected function schedule(Schedule $schedule)
   {
+    // Settle Co-op STK payments whose callback never arrived (callbacks are unreliable).
+    $schedule->command('coop:reconcile-stk')
+      ->everyTwoMinutes()
+      ->withoutOverlapping()
+      ->runInBackground();
   }
 
   /**

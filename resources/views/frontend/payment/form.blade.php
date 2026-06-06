@@ -289,6 +289,16 @@
               </div>
             </div>
 
+            <!-----------Co-op Bank STK Push------------->
+            <div class="mdf_display_none" id="coop-form">
+              <div class="form-group mb-3">
+                <label>{{ __('M-Pesa / Co-op Phone Number') . '*' }}</label>
+                <input type="text" class="form-control" name="coop_phone" value="{{ old('coop_phone') }}"
+                  placeholder="07XXXXXXXX">
+                <span class="text-muted">{{ __('You will receive an STK push prompt on this phone to approve the payment.') }}</span>
+              </div>
+            </div>
+
             @if (count($offlineGateways) > 0)
               <div class="row">
                 <div class="col-12">
@@ -353,4 +363,28 @@
   <script type="text/javascript" src="{{ $anetSource }}" charset="utf-8"></script>
 
   <script type="text/javascript" src="{{ asset('assets/js/service.js') }}"></script>
+
+  <script>
+    // Show the Co-op phone field only when the Co-op gateway is selected.
+    (function() {
+      function toggleCoop() {
+        var sel = document.querySelector('select[name="gateway"]');
+        var box = document.getElementById('coop-form');
+        if (!sel || !box) return;
+        box.style.display = (sel.value === 'coop') ? 'block' : 'none';
+      }
+      if (window.jQuery) {
+        jQuery(function($) {
+          $(document).on('change', 'select[name="gateway"]', toggleCoop);
+          toggleCoop();
+        });
+      } else {
+        document.addEventListener('DOMContentLoaded', function() {
+          var sel = document.querySelector('select[name="gateway"]');
+          if (sel) sel.addEventListener('change', toggleCoop);
+          toggleCoop();
+        });
+      }
+    })();
+  </script>
 @endsection
