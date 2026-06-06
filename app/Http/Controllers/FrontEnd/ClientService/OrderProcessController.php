@@ -31,6 +31,7 @@ use App\Models\ClientService\ServicePackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use PDF;
 
 class OrderProcessController extends Controller
@@ -252,11 +253,6 @@ class OrderProcessController extends Controller
   {
     $invoiceName = $orderInfo->order_number . '.pdf';
 
-    $directory = './assets/file/invoices/service/';
-    @mkdir($directory, 0775, true);
-
-    $fileLocation = $directory . $invoiceName;
-
     $arrData['orderInfo'] = $orderInfo;
 
     // get system language
@@ -272,7 +268,12 @@ class OrderProcessController extends Controller
     $package = $orderInfo->package()->first();
     $arrData['packageTitle'] = $package->name;
 
-    PDF::loadView('frontend.service.invoice', $arrData)->save(public_path($fileLocation));
+    // Invoices are private financial documents: store on the private 'local'
+    // disk (storage/app), never the public web root.
+    Storage::disk('local')->put(
+      'invoices/service/' . $invoiceName,
+      PDF::loadView('frontend.service.invoice', $arrData)->output()
+    );
 
     return $invoiceName;
   }
@@ -302,7 +303,7 @@ class OrderProcessController extends Controller
 
     $mailData['recipient'] = $orderInfo->email_address;
 
-    $mailData['invoice'] = public_path('assets/file/invoices/service/' . $orderInfo->invoice);
+    $mailData['invoice'] = storage_path('app/invoices/service/' . $orderInfo->invoice);
     BasicMailer::sendMail($mailData);
     return;
   }

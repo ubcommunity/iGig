@@ -222,6 +222,9 @@ Route::prefix('/user')->middleware(['auth:web', 'account.status', 'change.lang']
     Route::get('/message', 'FrontEnd\UserController@message')->name('user.service_order.message');
 
     Route::post('/store-message', 'FrontEnd\UserController@storeMessage')->name('user.service_order.store_message')->withoutMiddleware('has.access');
+
+    // private invoice download (scoped to the buyer in the controller)
+    Route::get('/invoice', 'FrontEnd\UserController@serviceInvoice')->name('user.service_order.invoice')->withoutMiddleware('has.access');
   });
 
   Route::middleware('isServices')->prefix('/service-wishlist')->group(function () {

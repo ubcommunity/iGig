@@ -135,6 +135,8 @@ Route::prefix('seller')->middleware('auth:seller', 'EmailStatus:seller', 'Deacti
 
       Route::get('/details', 'Seller\OrderController@show')->name('seller.service_order.details');
 
+      Route::get('/invoice', 'Seller\OrderController@invoice')->name('seller.service_order.invoice');
+
       Route::get('/message', 'Seller\OrderController@message')->name('seller.service_order.message');
       Route::post('/send-mail', 'Seller\OrderController@sendMail')->name('seller.service_order.sendmail');
 

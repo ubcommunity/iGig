@@ -584,6 +584,18 @@ class UserController extends Controller
     return redirect()->back();
   }
 
+  public function serviceInvoice($id)
+  {
+    $order = ServiceOrder::where([['id', $id], ['user_id', Auth::guard('web')->user()->id]])->firstOrFail();
+
+    abort_if(empty($order->invoice), 404);
+
+    $path = 'invoices/service/' . $order->invoice;
+    abort_unless(Storage::disk('local')->exists($path), 404);
+
+    return Storage::disk('local')->download($path);
+  }
+
   public function downloadJobSeekerCv()
   {
     $profile = Auth::guard('web')->user()->jobSeekerProfile()->first();

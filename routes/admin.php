@@ -529,6 +529,8 @@ Route::prefix('/admin')->middleware('auth:admin')->group(function () {
 
         Route::get('/details', 'BackEnd\ClientService\OrderController@show')->name('admin.service_order.details');
 
+        Route::get('/invoice', 'BackEnd\ClientService\OrderController@invoice')->name('admin.service_order.invoice');
+
         Route::get('/message', 'BackEnd\ClientService\OrderController@message')->name('admin.service_order.message');
         Route::post('/send-mail', 'BackEnd\ClientService\OrderController@sendMail')->name('admin.service_order.sendmail');
 

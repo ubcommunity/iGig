@@ -905,7 +905,7 @@ class SellerManagementController extends Controller
                     @unlink(public_path('assets/img/attachments/service/' . $order->receipt));
 
                     // delete order invoice
-                    @unlink(public_path('assets/file/invoices/service/' . $order->invoice));
+                    \Illuminate\Support\Facades\Storage::disk('local')->delete('invoices/service/' . $order->invoice);
 
                     // delete messages of this service-order
                     $messages = $order->message()->get();
@@ -1073,7 +1073,7 @@ class SellerManagementController extends Controller
                         @unlink(public_path('assets/img/attachments/service/' . $order->receipt));
 
                         // delete order invoice
-                        @unlink(public_path('assets/file/invoices/service/' . $order->invoice));
+                        \Illuminate\Support\Facades\Storage::disk('local')->delete('invoices/service/' . $order->invoice);
 
                         // delete messages of this service-order
                         $messages = $order->message()->get();

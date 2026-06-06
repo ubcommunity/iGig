@@ -303,7 +303,7 @@
                                 @endif
 
                                 @if (!is_null($order->invoice))
-                                  <a href="{{ asset('assets/file/invoices/service/' . $order->invoice) }}"
+                                  <a href="{{ route('admin.service_order.invoice', ['id' => $order->id]) }}"
                                     class="dropdown-item" target="_blank">
                                     {{ __('Invoice') }}
                                   </a>
