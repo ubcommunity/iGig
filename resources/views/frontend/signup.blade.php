@@ -391,6 +391,28 @@
                 @enderror
               </div>
 
+              <div class="custom-control custom-checkbox mb-3">
+                <input type="checkbox" class="custom-control-input" id="terms_accepted" name="terms_accepted"
+                  @checked(old('terms_accepted'))>
+                <label class="custom-control-label" for="terms_accepted">
+                  {{ __('I agree to the') }} <a href="{{ url('/terms-and-conditions') }}" target="_blank">{{ __('TERMS & CONDITIONS') }}</a> *
+                </label>
+                @error('terms_accepted')
+                  <p class="text-danger mt-1">{{ $message }}</p>
+                @enderror
+              </div>
+
+              <div class="custom-control custom-checkbox mb-4">
+                <input type="checkbox" class="custom-control-input" id="privacy_accepted" name="privacy_accepted"
+                  @checked(old('privacy_accepted'))>
+                <label class="custom-control-label" for="privacy_accepted">
+                  {{ __('I agree to the') }} <a href="{{ url('/privacy-policy') }}" target="_blank">{{ __('PRIVACY POLICY') }}</a> *
+                </label>
+                @error('privacy_accepted')
+                  <p class="text-danger mt-1">{{ $message }}</p>
+                @enderror
+              </div>
+
               @if ($recaptchaStatus == 1)
                 <div class="form-group my-4">
                   {!! NoCaptcha::renderJs() !!}
