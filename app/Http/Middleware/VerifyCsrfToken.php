@@ -25,5 +25,6 @@ class VerifyCsrfToken extends Middleware
     '/seller/membership/razorpay/success',
     '/seller/membership/mercadopago/notify',
     '/seller/membership/paytm/payment-status',
+    '/payments/coop/callback/*',
   ];
 }

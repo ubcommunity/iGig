@@ -24,3 +24,12 @@ monarx-analyzer.php
 
 # SSH deploy key (never commit private keys)
 .deploy-keys/
+
+# Local-only review/QA notes
+REVIEW.md
+
+# DB seed dump — install artifact, may contain seed credentials/PII
+/database/database.sql
+
+# API/credential collections — never commit
+*.postman_collection*.json

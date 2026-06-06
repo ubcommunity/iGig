@@ -159,7 +159,7 @@
                               @endphp
                               @if ($booking)
                                 <a target="_blank" class="btn btn-secondary btn-sm mr-1"
-                                  href="{{ asset('assets/file/invoices/service/' . $booking->invoice) }}">
+                                  href="{{ route('admin.service_order.invoice', ['id' => $booking->id]) }}">
                                   <i class="fas fa-eye"></i>
                                 </a>
                               @endif

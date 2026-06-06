@@ -391,6 +391,8 @@
         @if (is_null($roleInfo) || (!empty($rolePermissions) && in_array('User Management', $rolePermissions)))
           <li
             class="nav-item @if (request()->routeIs('admin.user_management.registered_users')) active 
+            @elseif (request()->routeIs('admin.job_seeker_profiles.index')) active 
+            @elseif (request()->routeIs('admin.job_seeker_profiles.show')) active 
             @elseif (request()->routeIs('admin.user_management.user.details')) active 
             @elseif (request()->routeIs('admin.user_management.user.edit')) active 
             @elseif (request()->routeIs('admin.user_management.user.change_password')) active 
@@ -407,6 +409,8 @@
             <div id="user"
               class="collapse 
               @if (request()->routeIs('admin.user_management.registered_users')) show 
+              @elseif (request()->routeIs('admin.job_seeker_profiles.index')) show 
+              @elseif (request()->routeIs('admin.job_seeker_profiles.show')) show 
               @elseif (request()->routeIs('admin.user_management.user.details')) show 
               @elseif (request()->routeIs('admin.user_management.user.edit')) show 
               @elseif (request()->routeIs('admin.user_management.user.change_password')) show 
@@ -422,6 +426,22 @@
                   @elseif (request()->routeIs('admin.user_management.user.change_password')) active @endif">
                   <a href="{{ route('admin.user_management.registered_users') }}">
                     <span class="sub-item">{{ __('Registered Customers') }}</span>
+                  </a>
+                </li>
+
+                <li
+                  class="@if (request()->routeIs('admin.job_seeker_profiles.index')) active 
+                  @elseif (request()->routeIs('admin.job_seeker_profiles.show')) active @endif">
+                  <a href="{{ route('admin.job_seeker_profiles.index') }}">
+                    <span class="sub-item">{{ __('Job Seeker Profiles') }}</span>
+                  </a>
+                </li>
+
+                <li
+                  class="@if (request()->routeIs('admin.employer_profiles.index')) active
+                  @elseif (request()->routeIs('admin.employer_profiles.show')) active @endif">
+                  <a href="{{ route('admin.employer_profiles.index') }}">
+                    <span class="sub-item">{{ __('Employer Profiles') }}</span>
                   </a>
                 </li>
 

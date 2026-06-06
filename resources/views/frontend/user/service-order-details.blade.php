@@ -42,7 +42,7 @@
 
                           <div class="col-lg-4">
                             <div class="download">
-                              <a href="{{ asset('assets/file/invoices/service/' . $orderInfo->invoice) }}"
+                              <a href="{{ route('user.service_order.invoice', ['id' => $orderInfo->id]) }}"
                                 download="{{ $slug . '-' . $date . '.pdf' }}" class="btn btn-lg btn-primary radius-sm">
                                 <i class="fas fa-download"></i> {{ __('Invoice') }}
                               </a>

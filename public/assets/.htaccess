@@ -1,0 +1,24 @@
+# Defense in depth for the assets / user-upload path.
+# Nothing under /assets is ever a server-side script, so deny execution and
+# direct access to script/executable file types even if one is uploaded.
+
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phps|phar|pht|cgi|pl|py|sh|asp|aspx|jsp|exe|htaccess)$">
+    Require all denied
+</FilesMatch>
+
+# Belt-and-suspenders for mod_php hosts: never run PHP from here.
+<IfModule mod_php.c>
+    php_admin_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_admin_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_admin_flag engine off
+</IfModule>
+
+# Don't let the server treat unknown uploads as executable handlers.
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar .pht .cgi .pl .py
+    RemoveType .php .phtml .phar .pht
+</IfModule>

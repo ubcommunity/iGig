@@ -32,6 +32,21 @@ class Seller extends Authenticatable
     {
         return $this->hasOne(SellerInfo::class, 'seller_id', 'id');
     }
+    public function seller_user_link()
+    {
+        return $this->hasOne(SellerUserLink::class, 'seller_id', 'id');
+    }
+    public function canonical_user()
+    {
+        return $this->hasOneThrough(
+            User::class,
+            SellerUserLink::class,
+            'seller_id',
+            'id',
+            'id',
+            'user_id'
+        );
+    }
     public function seller_infos()
     {
         return $this->hasMany(SellerInfo::class, 'seller_id', 'id');

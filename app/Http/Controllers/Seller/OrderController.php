@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
@@ -93,7 +94,7 @@ class OrderController extends Controller
 
             if ($order->invoice) {
 
-                @unlink(public_path('assets/file/invoices/service/' . $order->invoice));
+                Storage::disk('local')->delete('invoices/service/' . $order->invoice);
             }
             $order->update([
                 'payment_status' => 'pending',
@@ -103,7 +104,7 @@ class OrderController extends Controller
             $statusMsg = 'payment is pending.';
         } else {
             if ($order->invoice) {
-                @unlink(public_path('assets/file/invoices/service/' . $order->invoice));
+                Storage::disk('local')->delete('invoices/service/' . $order->invoice);
             }
             $order->update([
                 'payment_status' => 'rejected',
@@ -116,7 +117,7 @@ class OrderController extends Controller
         $mailData = [];
 
         if (isset($invoice)) {
-            $mailData['invoice'] = public_path('assets/file/invoices/service/' . $invoice);
+            $mailData['invoice'] = storage_path('app/invoices/service/' . $invoice);
         }
 
         $mailData['subject'] = 'Notification of payment status';
@@ -136,11 +137,6 @@ class OrderController extends Controller
     {
 
         $invoiceName = $order->order_number . '.pdf';
-        $directory = './assets/file/invoices/service/';
-
-        @mkdir(public_path($directory), 0775, true);
-
-        $fileLocation = $directory . $invoiceName;
         $arrData['orderInfo'] = $order;
 
         // get language
@@ -159,9 +155,24 @@ class OrderController extends Controller
             $arrData['packageTitle'] = $package->name;
         }
 
-        PDF::loadView('frontend.service.invoice', $arrData)->save(public_path($fileLocation));
+        Storage::disk('local')->put(
+            'invoices/service/' . $invoiceName,
+            PDF::loadView('frontend.service.invoice', $arrData)->output()
+        );
 
         return $invoiceName;
+    }
+
+    public function invoice($id)
+    {
+        $order = ServiceOrder::where([['id', $id], ['seller_id', Auth::guard('seller')->user()->id]])->firstOrFail();
+
+        abort_if(empty($order->invoice), 404);
+
+        $path = 'invoices/service/' . $order->invoice;
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path);
     }
 
     public function updateOrderStatus(Request $request, $id)
@@ -331,7 +342,7 @@ class OrderController extends Controller
         @unlink(public_path('assets/img/attachments/service/' . $order->receipt));
 
         // delete the invoice
-        @unlink(public_path('assets/file/invoices/service/' . $order->invoice));
+        Storage::disk('local')->delete('invoices/service/' . $order->invoice);
 
         // delete messages of this service-order
         $messages = $order->message()->get();

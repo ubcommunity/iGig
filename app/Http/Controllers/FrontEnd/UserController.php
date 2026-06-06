@@ -26,8 +26,10 @@ use App\Models\Follower;
 use App\Models\SupportTicket;
 use App\Models\TicketConversation;
 use App\Models\User;
+use App\Services\ProfileModeService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Response;
@@ -143,8 +145,12 @@ class UserController extends Controller
       $redirectURL = route('user.dashboard');
     }
 
-    // get the email-address and password which has provided by the user
-    $credentials = $request->only('username', 'password');
+    $login = $request->username;
+    $loginField = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email_address' : 'username';
+    $credentials = [
+      $loginField => $login,
+      'password' => $request->password,
+    ];
 
     // login attempt
     if (Auth::guard('web')->attempt($credentials)) {
@@ -265,6 +271,27 @@ class UserController extends Controller
 
   public function signup()
   {
+    if (request()->filled('mode')) {
+      return redirect()->route('user.signup.form', [
+        'mode' => str_replace('_', '-', request()->input('mode')),
+      ]);
+    }
+
+    $queryResult = $this->signupViewData();
+
+    return view('frontend.signup-select', $queryResult);
+  }
+
+  public function signupForm($mode)
+  {
+    $queryResult = $this->signupViewData();
+    $queryResult['profileMode'] = str_replace('-', '_', $mode);
+
+    return view('frontend.signup', $queryResult);
+  }
+
+  protected function signupViewData()
+  {
     $misc = new MiscellaneousController();
 
     $language = $misc->getLanguage();
@@ -277,7 +304,7 @@ class UserController extends Controller
 
     $queryResult['recaptchaStatus'] = Basic::query()->pluck('google_recaptcha_status')->first();
 
-    return view('frontend.signup', $queryResult);
+    return $queryResult;
   }
 
   public function signupSubmit(SignupRequest $request)
@@ -285,18 +312,48 @@ class UserController extends Controller
     $websiteTitle = Basic::query()->pluck('website_title')->first();
 
     $user = new User();
-    $user->username = $request->username;
+    $user->first_name = $request->first_name;
+    $user->last_name = $request->last_name;
+    $user->username = $request->filled('username')
+      ? $request->username
+      : $this->uniqueUsernameFromEmail($request->email_address);
     $user->email_address = $request->email_address;
+    $user->phone_number = $request->phone_number;
     $user->password = Hash::make($request->password);
+    $user->profile_modes = ProfileModeService::normalizeModes($request->profile_mode);
+    $user->active_profile_mode = $user->profile_modes[0] ?? ProfileModeService::JOB_SEEKER;
 
     // first, generate a random string
     $randStr = Str::random(20);
 
     // second, generate a token
-    $token = md5($randStr . $request->username . $request->email);
+    $token = md5($randStr . $request->username . $request->email_address);
 
     $user->verification_token = $token;
     $user->save();
+
+    $profileModeService = new ProfileModeService();
+    $profileModeService->enableModes($user, $request->profile_mode, $request->password);
+
+    if ($request->profile_mode === ProfileModeService::EMPLOYER) {
+      $profileModeService->ensureEmployerProfile($user, $request->only([
+        'representative_position',
+        'company_name',
+        'industry',
+        'employee_count',
+        'employer_type',
+        'website',
+        'hear_about',
+        'contact_person',
+        'notification_email',
+        'country_code',
+        'company_phone',
+        'country',
+        'address',
+      ]) + [
+        'hr_articles_opt_in' => $request->has('hr_articles_opt_in'),
+      ]);
+    }
 
     /**
      * prepare a verification mail and, send it to user to verify his/her email address,
@@ -323,6 +380,20 @@ class UserController extends Controller
     return redirect()->back();
   }
 
+  protected function uniqueUsernameFromEmail($email)
+  {
+    $base = Str::slug(Str::before($email, '@'), '_') ?: 'user';
+    $username = $base;
+    $counter = 1;
+
+    while (User::where('username', $username)->exists()) {
+      $username = $base . '_' . $counter;
+      $counter++;
+    }
+
+    return $username;
+  }
+
   public function signupVerify(Request $request, $token)
   {
     try {
@@ -335,10 +406,31 @@ class UserController extends Controller
         'verification_token' => null
       ]);
 
+      $profileModeService = new ProfileModeService();
+      $profileModeService->enableModes($user->fresh(), $user->profile_modes ?: ProfileModeService::JOB_SEEKER);
+
       $request->session()->flash('success', 'Your email address has been verified.');
 
       // after email verification, authenticate this user
+      $user = $user->fresh();
       Auth::guard('web')->login($user);
+
+      if (
+        $user->hasProfileMode(ProfileModeService::GIG_FREELANCER) &&
+        !$user->hasProfileMode(ProfileModeService::JOB_SEEKER) &&
+        $user->linkedSeller
+      ) {
+        Auth::guard('seller')->login($user->linkedSeller);
+        return redirect()->route('seller.dashboard');
+      }
+
+      if ($user->hasProfileMode(ProfileModeService::JOB_SEEKER)) {
+        return redirect()->route('user.job_seeker_profile.edit');
+      }
+
+      if ($user->hasProfileMode(ProfileModeService::EMPLOYER)) {
+        return redirect()->route('user.employer_profile.edit');
+      }
 
       return redirect()->route('user.dashboard');
     } catch (ModelNotFoundException $e) {
@@ -362,6 +454,9 @@ class UserController extends Controller
 
     $queryResult['numOfWishlistedServices'] = $user->wishlistedService()->count();
     $queryResult['numOfsupportTicket'] = $user->supportTickets()->count();
+    $queryResult['jobSeekerProfile'] = $user->jobSeekerProfile()->first();
+    $queryResult['employerProfile'] = $user->employerProfile()->first();
+    $queryResult['sellerUserLink'] = $user->sellerUserLink()->with('seller')->first();
 
     return view('frontend.user.dashboard', $queryResult);
   }
@@ -405,6 +500,196 @@ class UserController extends Controller
     ]);
 
     $request->session()->flash('success', 'Your profile has been updated successfully.');
+
+    return redirect()->back();
+  }
+
+  public function editJobSeekerProfile()
+  {
+    $misc = new MiscellaneousController();
+
+    $queryResult['breadcrumb'] = $misc->getBreadcrumb();
+
+    $user = Auth::guard('web')->user();
+    $user = (new ProfileModeService())->enableModes($user, ProfileModeService::JOB_SEEKER);
+    $queryResult['authUser'] = $user;
+    $queryResult['profile'] = $user->jobSeekerProfile()->first();
+
+    return view('frontend.user.job-seeker-profile', $queryResult);
+  }
+
+  public function updateJobSeekerProfile(Request $request)
+  {
+    $request->validate([
+      'headline' => 'nullable|max:255',
+      'summary' => 'nullable',
+      'desired_job_functions' => 'nullable',
+      'industries' => 'nullable',
+      'skills' => 'nullable',
+      'experience_level' => 'nullable|max:255',
+      'availability' => 'nullable|max:255',
+      'salary_expectation' => 'nullable|max:255',
+      'location' => 'nullable|max:255',
+      'education' => 'nullable',
+      'work_history' => 'nullable',
+      'certifications' => 'nullable',
+      'portfolio_links' => 'nullable',
+      'cv_file' => 'nullable|mimes:pdf,doc,docx|max:5120',
+    ]);
+
+    $user = (new ProfileModeService())->enableModes(Auth::guard('web')->user(), ProfileModeService::JOB_SEEKER);
+    $profile = $user->jobSeekerProfile()->first();
+
+    $data = $request->only([
+      'headline',
+      'summary',
+      'desired_job_functions',
+      'industries',
+      'skills',
+      'experience_level',
+      'availability',
+      'salary_expectation',
+      'location',
+      'education',
+      'work_history',
+      'certifications',
+      'portfolio_links',
+    ]);
+
+    $data['relocation_willingness'] = $request->has('relocation_willingness') ? 1 : 0;
+    $data['partner_consent_granted'] = $request->has('partner_consent_granted') ? 1 : 0;
+    $data['partner_consent_at'] = $data['partner_consent_granted']
+      ? ($profile->partner_consent_at ?: now())
+      : null;
+
+    if ($request->hasFile('cv_file')) {
+      // CVs are PII: store on the private 'local' disk (storage/app), never the public web root.
+      if ($profile->cv_file) {
+        Storage::disk('local')->delete('job-seeker-cvs/' . $profile->cv_file);
+      }
+      $cvName = uniqid() . '.' . $request->file('cv_file')->getClientOriginalExtension();
+      $request->file('cv_file')->storeAs('job-seeker-cvs', $cvName, 'local');
+      $data['cv_file'] = $cvName;
+    }
+
+    $profile->fill($data);
+    $profile->recalculateCompletionScore();
+    $profile->partner_sync_status = ($profile->partner_consent_granted && $profile->completion_score >= 60)
+      ? 'eligible'
+      : 'not_ready';
+    $profile->save();
+
+    $request->session()->flash('success', 'Your job seeker profile has been updated successfully.');
+
+    return redirect()->back();
+  }
+
+  public function serviceInvoice($id)
+  {
+    $order = ServiceOrder::where([['id', $id], ['user_id', Auth::guard('web')->user()->id]])->firstOrFail();
+
+    abort_if(empty($order->invoice), 404);
+
+    $path = 'invoices/service/' . $order->invoice;
+    abort_unless(Storage::disk('local')->exists($path), 404);
+
+    return Storage::disk('local')->download($path);
+  }
+
+  public function downloadJobSeekerCv()
+  {
+    $profile = Auth::guard('web')->user()->jobSeekerProfile()->first();
+
+    abort_if(is_null($profile) || empty($profile->cv_file), 404);
+
+    $path = 'job-seeker-cvs/' . $profile->cv_file;
+    abort_unless(Storage::disk('local')->exists($path), 404);
+
+    return Storage::disk('local')->download($path);
+  }
+
+  public function enableJobSeekerMode()
+  {
+    (new ProfileModeService())->enableModes(Auth::guard('web')->user(), ProfileModeService::JOB_SEEKER);
+
+    return redirect()->route('user.job_seeker_profile.edit')
+      ->with('success', 'Job seeker profile has been enabled.');
+  }
+
+  public function enableGigFreelancerMode()
+  {
+    $seller = (new ProfileModeService())->ensureSellerProfile(Auth::guard('web')->user());
+    (new ProfileModeService())->enableModes(Auth::guard('web')->user(), ProfileModeService::GIG_FREELANCER);
+
+    Auth::guard('seller')->login($seller);
+
+    return redirect()->route('seller.dashboard')
+      ->with('success', 'Gig freelancer profile has been enabled.');
+  }
+
+  public function enableEmployerMode()
+  {
+    (new ProfileModeService())->enableModes(Auth::guard('web')->user(), ProfileModeService::EMPLOYER);
+
+    return redirect()->route('user.employer_profile.edit')
+      ->with('success', 'Employer profile has been enabled.');
+  }
+
+  public function editEmployerProfile()
+  {
+    $misc = new MiscellaneousController();
+
+    $queryResult['breadcrumb'] = $misc->getBreadcrumb();
+
+    $user = (new ProfileModeService())->enableModes(Auth::guard('web')->user(), ProfileModeService::EMPLOYER);
+    $queryResult['authUser'] = $user;
+    $queryResult['profile'] = $user->employerProfile()->first();
+
+    return view('frontend.user.employer-profile', $queryResult);
+  }
+
+  public function updateEmployerProfile(Request $request)
+  {
+    $request->validate([
+      'company_name' => 'required|max:255',
+      'representative_position' => 'nullable|max:255',
+      'industry' => 'nullable|max:255',
+      'employee_count' => 'nullable|max:255',
+      'employer_type' => 'nullable|max:255',
+      'website' => 'nullable|max:255',
+      'hear_about' => 'nullable|max:255',
+      'contact_person' => 'nullable|max:255',
+      'notification_email' => 'nullable|email|max:255',
+      'country_code' => 'nullable|max:255',
+      'company_phone' => 'nullable|max:255',
+      'country' => 'nullable|max:255',
+      'address' => 'nullable',
+    ]);
+
+    $user = (new ProfileModeService())->enableModes(Auth::guard('web')->user(), ProfileModeService::EMPLOYER);
+    $profile = $user->employerProfile()->first();
+
+    $data = $request->only([
+      'company_name',
+      'representative_position',
+      'industry',
+      'employee_count',
+      'employer_type',
+      'website',
+      'hear_about',
+      'contact_person',
+      'notification_email',
+      'country_code',
+      'company_phone',
+      'country',
+      'address',
+    ]);
+    $data['hr_articles_opt_in'] = $request->has('hr_articles_opt_in') ? 1 : 0;
+
+    $profile->fill($data);
+    $profile->save();
+
+    $request->session()->flash('success', 'Your employer profile has been updated successfully.');
 
     return redirect()->back();
   }
