@@ -82,6 +82,9 @@
                   </div>
                   <h5 class="card-title mb-10"><a
                       href="{{ route('frontend.seller.details', ['username' => $seller->username]) }}">{{ strlen($seller->username) > 20 ? mb_substr($seller->username, 0, 20, 'UTF-8') . '..' : $seller->username }}</a>
+                    @if ($seller->isVerified())
+                      <i class="fas fa-check-circle text-success" title="{{ __('Verified') }}"></i>
+                    @endif
                   </h5>
                   <ul class="info-list list-unstyled mb-15 font-sm">
                     @php

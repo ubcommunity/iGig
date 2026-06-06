@@ -523,6 +523,11 @@
                     <span class="sub-item">Registered Sellers</span>
                   </a>
                 </li>
+                <li class="@if (request()->routeIs('admin.seller_verifications.index')) active @endif">
+                  <a href="{{ route('admin.seller_verifications.index') }}">
+                    <span class="sub-item">Verifications</span>
+                  </a>
+                </li>
                 <li class="@if (request()->routeIs('admin.seller_management.add_seller')) active @endif">
                   <a href="{{ route('admin.seller_management.add_seller') }}">
                     <span class="sub-item">Add Seller</span>

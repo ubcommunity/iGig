@@ -28,6 +28,16 @@ class Seller extends Authenticatable
         'show_contact_form',
     ];
 
+    protected $casts = [
+        'verification_submitted_at' => 'datetime',
+        'verified_at' => 'datetime',
+    ];
+
+    public function isVerified(): bool
+    {
+        return $this->verification_status === 'verified';
+    }
+
     public function seller_info()
     {
         return $this->hasOne(SellerInfo::class, 'seller_id', 'id');
