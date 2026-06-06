@@ -217,7 +217,7 @@ Route::prefix('seller')->middleware('auth:seller', 'EmailStatus:seller', 'Deacti
 
     Route::get('/balance-calculation/{method}/{amount}', 'Seller\SellerWithdrawController@balance_calculation');
 
-    Route::post('/send-request', 'Seller\SellerWithdrawController@send_request')->name('seller.withdraw.send-request');
+    Route::post('/send-request', 'Seller\SellerWithdrawController@send_request')->name('seller.withdraw.send-request')->middleware('throttle:5,1');
     Route::post('/witdraw/bulk-delete', 'Seller\SellerWithdrawController@bulkDelete')->name('seller.witdraw.bulk_delete_withdraw');
     Route::post('/witdraw/delete', 'Seller\SellerWithdrawController@Delete')->name('seller.witdraw.delete_withdraw');
   });

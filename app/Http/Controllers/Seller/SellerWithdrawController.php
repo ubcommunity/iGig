@@ -125,6 +125,12 @@ class SellerWithdrawController extends Controller
             return response()->json(['status' => 'success'], 200);
         }
 
+        // Anti-fraud velocity controls: one pending payout at a time + daily cap.
+        if ($blockReason = Withdraw::blockReasonForSeller($seller->id)) {
+            Session::flash('warning', $blockReason);
+            return response()->json(['status' => 'success'], 200);
+        }
+
         //calculation
         $fixed_charge = $method->fixed_charge;
         $percentage = $method->percentage_charge;
