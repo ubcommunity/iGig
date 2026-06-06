@@ -62,10 +62,10 @@
                   <a href="{{ route('frontend.seller.details', ['username' => $seller->username]) }}" target="_self"
                     title="{{ __('Talent') }}">
                     @if (!is_null($seller->photo))
-                      <img class="rounded-circle" src="{{ asset('assets/admin/img/seller-photo/' . $seller->photo) }}"
+                      <img class="rounded-circle" loading="lazy" decoding="async" src="{{ asset('assets/admin/img/seller-photo/' . $seller->photo) }}"
                         alt="image">
                     @else
-                      <img class="rounded-circle" src="{{ asset('assets/img/seller-blank-user.jpg') }}" alt="image">
+                      <img class="rounded-circle" loading="lazy" decoding="async" src="{{ asset('assets/img/seller-blank-user.jpg') }}" alt="image">
                     @endif
                   </a>
                 </figure>
