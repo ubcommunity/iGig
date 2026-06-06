@@ -13,6 +13,7 @@ use App\Models\Seller;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View;
@@ -85,68 +86,46 @@ class AppServiceProvider extends ServiceProvider
       });
 
 
-      // send this information to only front-end view files
+      // Front-end shared data. Previously this resolved ~12 settings/content
+      // queries on EVERY request; it is now cached per-locale (10 min TTL) and
+      // flushed on any admin write (FlushPublicCache middleware).
       View::composer('frontend.*', function ($view) {
-        // get basic info
-        $basicData = DB::table('basic_settings')
-          ->select('theme_version', 'footer_logo', 'email_address', 'contact_number', 'address', 'primary_color', 'secondary_color', 'breadcrumb_overlay_color', 'whatsapp_status', 'whatsapp_number', 'whatsapp_header_title', 'whatsapp_popup_status', 'whatsapp_popup_message', 'support_ticket_status', 'is_language', 'is_service',  'breadcrumb_overlay_opacity', 'base_currency_symbol', 'base_currency_symbol_position', 'tax')
-          ->first();
-        // get all the languages of this system
-        $allLanguages = Language::all();
+        $locale = Session::has('currentLocaleCode') ? Session::get('currentLocaleCode') : null;
 
-        // get the current locale of this website
-        if (Session::has('currentLocaleCode')) {
-          $locale = Session::get('currentLocaleCode');
-        }
+        $shared = Cache::remember('frontend_shared:' . ($locale ?: 'default'), now()->addMinutes(10), function () use ($locale) {
+          $basicData = DB::table('basic_settings')
+            ->select('theme_version', 'footer_logo', 'email_address', 'contact_number', 'address', 'primary_color', 'secondary_color', 'breadcrumb_overlay_color', 'whatsapp_status', 'whatsapp_number', 'whatsapp_header_title', 'whatsapp_popup_status', 'whatsapp_popup_message', 'support_ticket_status', 'is_language', 'is_service', 'breadcrumb_overlay_opacity', 'base_currency_symbol', 'base_currency_symbol_position', 'tax')
+            ->first();
 
-        if (empty($locale)) {
-          $language = Language::query()->where('is_default', '=', 1)->first();
-        } else {
-          $language = Language::query()->where('code', '=', $locale)->first();
-        }
+          $allLanguages = Language::all();
 
-        // get the menus of this website
-        $siteMenuInfo = $language->menuInfo;
+          if (empty($locale)) {
+            $language = Language::query()->where('is_default', '=', 1)->first();
+          } else {
+            $language = Language::query()->where('code', '=', $locale)->first()
+              ?: Language::query()->where('is_default', '=', 1)->first();
+          }
 
-        if (is_null($siteMenuInfo)) {
-          $menus = json_encode([]);
-        } else {
-          $menus = $siteMenuInfo->menus;
-        }
+          $siteMenuInfo = $language->menuInfo;
+          $menus = is_null($siteMenuInfo) ? json_encode([]) : $siteMenuInfo->menus;
 
-        // get the announcement popups
-        $popups = $language->announcementPopup()->where('status', 1)->orderBy('serial_number', 'asc')->get();
+          return [
+            'basicInfo' => $basicData,
+            'allLanguageInfos' => $allLanguages,
+            'currentLanguageInfo' => $language,
+            'socialMediaInfos' => SocialMedia::query()->orderBy('serial_number', 'asc')->get(),
+            'menuInfos' => $menus,
+            'menu_categories' => $language->serviceCategory()->where('add_to_menu', 1)->orderBy('serial_number', 'asc')->get(),
+            'popupInfos' => $language->announcementPopup()->where('status', 1)->orderBy('serial_number', 'asc')->get(),
+            'cookieAlertInfo' => $language->cookieAlertInfo()->first(),
+            'footerInfo' => $language->footerContent()->first(),
+            'quickLinkInfos' => $language->footerQuickLink()->orderBy('serial_number', 'asc')->get(),
+            'footerSectionStatus' => Section::query()->pluck('footer_section_status')->first(),
+            'basicExtend' => $language->basicExtend()->first(),
+          ];
+        });
 
-        // get the cookie alert info
-        $cookieAlert = $language->cookieAlertInfo()->first();
-
-        // get the footer info
-        $footerData = $language->footerContent()->first();
-        $basicExtend = $language->basicExtend()->first();
-
-        // get all the social medias
-        $socialMedias = SocialMedia::query()->orderBy('serial_number', 'asc')->get();
-
-        // get the quick links of footer
-        $quickLinks = $language->footerQuickLink()->orderBy('serial_number', 'asc')->get();
-
-        $footerSectionStatus = Section::query()->pluck('footer_section_status')->first();
-        $menu_categories = $language->serviceCategory()->where('add_to_menu', 1)->orderBy('serial_number', 'asc')->get();
-
-        $view->with([
-          'basicInfo' => $basicData,
-          'allLanguageInfos' => $allLanguages,
-          'currentLanguageInfo' => $language,
-          'socialMediaInfos' => $socialMedias,
-          'menuInfos' => $menus,
-          'menu_categories' => $menu_categories,
-          'popupInfos' => $popups,
-          'cookieAlertInfo' => $cookieAlert,
-          'footerInfo' => $footerData,
-          'quickLinkInfos' => $quickLinks,
-          'footerSectionStatus' => $footerSectionStatus,
-          'basicExtend' => $basicExtend
-        ]);
+        $view->with($shared);
       });
 
 
