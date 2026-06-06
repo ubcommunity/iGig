@@ -738,6 +738,21 @@ class UserController extends Controller
     return view('frontend.user.service-orders', $queryResult);
   }
 
+  public function raiseDispute(Request $request, $id)
+  {
+    $request->validate(['dispute_reason' => 'required|max:1000']);
+
+    $order = ServiceOrder::where([['id', $id], ['user_id', Auth::guard('web')->user()->id]])->firstOrFail();
+    $order->raise_status = 1;
+    $order->dispute_reason = $request->dispute_reason;
+    $order->dispute_resolution = null;
+    $order->save();
+
+    Session::flash('success', 'Your dispute has been submitted. Our team will review it shortly.');
+
+    return back();
+  }
+
   public function raise_request($id, $status)
   {
     $order = ServiceOrder::where([['id', $id], ['user_id', Auth::guard('web')->user()->id]])->firstOrFail();
