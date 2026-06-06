@@ -695,6 +695,7 @@ Route::prefix('/admin')->middleware('auth:admin')->group(function () {
 
     Route::get('/job-seeker-profiles', 'BackEnd\JobSeekerProfileController@index')->name('admin.job_seeker_profiles.index');
     Route::get('/job-seeker-profiles-export/partner-ready', 'BackEnd\JobSeekerProfileController@exportPartnerReady')->name('admin.job_seeker_profiles.export_partner_ready');
+    Route::get('/job-seeker-profiles/{id}/cv', 'BackEnd\JobSeekerProfileController@downloadCv')->name('admin.job_seeker_profiles.cv');
     Route::get('/job-seeker-profiles/{id}', 'BackEnd\JobSeekerProfileController@show')->name('admin.job_seeker_profiles.show');
     Route::post('/job-seeker-profiles/{id}/status', 'BackEnd\JobSeekerProfileController@updateStatus')->name('admin.job_seeker_profiles.update_status');
 

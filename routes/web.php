@@ -193,6 +193,7 @@ Route::prefix('/user')->middleware(['auth:web', 'account.status', 'change.lang']
   Route::post('/update-profile', 'FrontEnd\UserController@updateProfile')->name('user.update_profile')->withoutMiddleware('change.lang');
 
   Route::get('/job-seeker-profile', 'FrontEnd\UserController@editJobSeekerProfile')->name('user.job_seeker_profile.edit');
+  Route::get('/job-seeker-profile/cv', 'FrontEnd\UserController@downloadJobSeekerCv')->name('user.job_seeker_profile.cv');
   Route::post('/job-seeker-profile', 'FrontEnd\UserController@updateJobSeekerProfile')->name('user.job_seeker_profile.update')->withoutMiddleware('change.lang');
   Route::post('/enable-job-seeker-profile', 'FrontEnd\UserController@enableJobSeekerMode')->name('user.profile_modes.enable_job_seeker');
   Route::post('/enable-gig-freelancer-profile', 'FrontEnd\UserController@enableGigFreelancerMode')->name('user.profile_modes.enable_gig_freelancer');

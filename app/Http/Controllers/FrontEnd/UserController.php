@@ -29,6 +29,7 @@ use App\Models\User;
 use App\Services\ProfileModeService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Response;
@@ -562,9 +563,13 @@ class UserController extends Controller
       : null;
 
     if ($request->hasFile('cv_file')) {
-      $data['cv_file'] = $profile->cv_file
-        ? UploadFile::update('./assets/file/job-seeker-cvs/', $request->file('cv_file'), $profile->cv_file)
-        : UploadFile::store('./assets/file/job-seeker-cvs/', $request->file('cv_file'));
+      // CVs are PII: store on the private 'local' disk (storage/app), never the public web root.
+      if ($profile->cv_file) {
+        Storage::disk('local')->delete('job-seeker-cvs/' . $profile->cv_file);
+      }
+      $cvName = uniqid() . '.' . $request->file('cv_file')->getClientOriginalExtension();
+      $request->file('cv_file')->storeAs('job-seeker-cvs', $cvName, 'local');
+      $data['cv_file'] = $cvName;
     }
 
     $profile->fill($data);
@@ -577,6 +582,18 @@ class UserController extends Controller
     $request->session()->flash('success', 'Your job seeker profile has been updated successfully.');
 
     return redirect()->back();
+  }
+
+  public function downloadJobSeekerCv()
+  {
+    $profile = Auth::guard('web')->user()->jobSeekerProfile()->first();
+
+    abort_if(is_null($profile) || empty($profile->cv_file), 404);
+
+    $path = 'job-seeker-cvs/' . $profile->cv_file;
+    abort_unless(Storage::disk('local')->exists($path), 404);
+
+    return Storage::disk('local')->download($path);
   }
 
   public function enableJobSeekerMode()

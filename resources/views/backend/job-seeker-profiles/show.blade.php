@@ -48,7 +48,7 @@
             <div class="col-lg-3"><strong>{{ __('CV') . ':' }}</strong></div>
             <div class="col-lg-9">
               @if ($profile->cv_file)
-                <a href="{{ asset('assets/file/job-seeker-cvs/' . $profile->cv_file) }}" target="_blank">{{ __('View CV') }}</a>
+                <a href="{{ route('admin.job_seeker_profiles.cv', ['id' => $profile->id]) }}" target="_blank">{{ __('View CV') }}</a>
               @else
                 -
               @endif

@@ -29,4 +29,10 @@ class JobSeekerAccessTest extends TestCase
     {
         $this->get(route('admin.employer_profiles.index'))->assertRedirect();
     }
+
+    public function test_guest_cannot_download_a_cv(): void
+    {
+        $this->get(route('user.job_seeker_profile.cv'))->assertRedirect();
+        $this->get(route('admin.job_seeker_profiles.cv', ['id' => 1]))->assertRedirect();
+    }
 }

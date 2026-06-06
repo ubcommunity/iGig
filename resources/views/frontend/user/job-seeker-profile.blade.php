@@ -101,7 +101,7 @@
                       <input type="file" name="cv_file" class="form-control">
                       @if ($profile->cv_file)
                         <p class="mt-2 mb-0">
-                          <a href="{{ asset('assets/file/job-seeker-cvs/' . $profile->cv_file) }}" target="_blank">
+                          <a href="{{ route('user.job_seeker_profile.cv') }}" target="_blank">
                             {{ __('View current CV') }}
                           </a>
                         </p>
