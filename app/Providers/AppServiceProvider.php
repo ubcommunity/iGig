@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
   {
     Paginator::useBootstrap();
 
-    if (!app()->runningInConsole()) {
+    if (!app()->runningInConsole() || app()->runningUnitTests()) {
       $data = DB::table('basic_settings')->select('favicon', 'website_title', 'logo', 'base_currency_text', 'base_currency_text_position')->first();
 
 
