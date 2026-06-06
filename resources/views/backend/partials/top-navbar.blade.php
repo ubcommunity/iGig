@@ -94,6 +94,11 @@
                 </a>
 
                 <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{{ route('admin.2fa.index') }}">
+                  {{ __('Two-Factor Auth') }}
+                </a>
+
+                <div class="dropdown-divider"></div>
                 <a class="dropdown-item" href="{{ route('admin.logout') }}">
                   {{ __('Logout') }}
                 </a>

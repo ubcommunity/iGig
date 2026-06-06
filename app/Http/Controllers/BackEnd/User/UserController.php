@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -43,7 +44,7 @@ class UserController extends Controller
     $request->validate([
       'username' => 'required|unique:users|max:255',
       'email_address' => 'required|email:rfc|unique:users|max:255',
-      'password' => 'required|confirmed',
+      'password' => ['required', 'confirmed', Password::defaults()],
       'password_confirmation' => 'required',
     ]);
     $websiteTitle = Basic::query()->pluck('website_title')->first();
@@ -184,7 +185,7 @@ class UserController extends Controller
   public function updatePassword(Request $request, $id)
   {
     $rules = [
-      'new_password' => 'required|confirmed',
+      'new_password' => ['required', 'confirmed', Password::defaults()],
       'new_password_confirmation' => 'required'
     ];
 
@@ -324,6 +325,31 @@ class UserController extends Controller
     $followings = Follower::where([['follower_id', $user->id], ['type', 'user']])->get();
     foreach ($followings as $following) {
       $following->delete();
+    }
+
+    // delete job seeker profile and its private CV file (DPA: erase PII)
+    $jobSeekerProfile = $user->jobSeekerProfile()->first();
+
+    if (!is_null($jobSeekerProfile)) {
+      if (!empty($jobSeekerProfile->cv_file)) {
+        \Illuminate\Support\Facades\Storage::disk('local')->delete('job-seeker-cvs/' . $jobSeekerProfile->cv_file);
+      }
+
+      $jobSeekerProfile->delete();
+    }
+
+    // delete employer profile (company PII held against this user)
+    $employerProfile = $user->employerProfile()->first();
+
+    if (!is_null($employerProfile)) {
+      $employerProfile->delete();
+    }
+
+    // sever the seller-account link (the storefront itself is managed separately)
+    $sellerUserLink = $user->sellerUserLink()->first();
+
+    if (!is_null($sellerUserLink)) {
+      $sellerUserLink->delete();
     }
 
     // delete user image

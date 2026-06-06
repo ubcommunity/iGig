@@ -29,6 +29,16 @@ Route::prefix('/admin')->middleware(['auth:admin', 'flush.public.cache'])->group
   Route::post('/update-password', 'BackEnd\AdminController@updatePassword')->name('admin.update_password');
   // admin profile settings route end
 
+  // two-factor authentication (enrolment + step-up) route start
+  Route::get('/two-factor', 'BackEnd\Auth\TwoFactorController@index')->name('admin.2fa.index');
+  Route::get('/two-factor/setup', 'BackEnd\Auth\TwoFactorController@setup')->name('admin.2fa.setup');
+  Route::post('/two-factor/confirm', 'BackEnd\Auth\TwoFactorController@confirm')->name('admin.2fa.confirm');
+  Route::post('/two-factor/disable', 'BackEnd\Auth\TwoFactorController@disable')->name('admin.2fa.disable');
+  Route::post('/two-factor/recovery-codes', 'BackEnd\Auth\TwoFactorController@regenerateRecoveryCodes')->name('admin.2fa.recovery_codes');
+  Route::get('/two-factor/step-up', 'BackEnd\Auth\TwoFactorController@stepUp')->name('admin.2fa.step_up');
+  Route::post('/two-factor/step-up', 'BackEnd\Auth\TwoFactorController@verifyStepUp')->name('admin.2fa.verify_step_up')->middleware('throttle:6,1');
+  // two-factor authentication route end
+
   // admin logout attempt route
   Route::get('/logout', 'BackEnd\AdminController@logout')->name('admin.logout');
 
@@ -573,7 +583,7 @@ Route::prefix('/admin')->middleware(['auth:admin', 'flush.public.cache'])->group
 
     Route::get('/withdraw-request', 'BackEnd\WithdrawController@index')->name('admin.withdraw.withdraw_request');
     Route::post('/withdraw-request/delete', 'BackEnd\WithdrawController@delete')->name('admin.witdraw.delete_withdraw');
-    Route::get('/withdraw-request/approve/{id}', 'BackEnd\WithdrawController@approve')->name('admin.witdraw.approve_withdraw');
+    Route::get('/withdraw-request/approve/{id}', 'BackEnd\WithdrawController@approve')->name('admin.witdraw.approve_withdraw')->middleware('twofactor.stepup');
     Route::get('/withdraw-request/decline/{id}', 'BackEnd\WithdrawController@decline')->name('admin.witdraw.decline_withdraw');
   });
 

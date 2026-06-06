@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -48,7 +49,7 @@ class SellerController extends Controller
             'phone' => 'required',
             'username' => "required|unique:sellers|not_in:$admin_username",
             'email' => 'required|email|unique:sellers',
-            'password' => 'required|confirmed|min:6',
+            'password' => ['required', 'confirmed', Password::defaults()],
             'password_confirmation' => 'required',
         ];
 
@@ -357,7 +358,7 @@ class SellerController extends Controller
                 'required',
                 new MatchOldPasswordRule('seller')
             ],
-            'new_password' => 'required|confirmed',
+            'new_password' => ['required', 'confirmed', Password::defaults()],
             'new_password_confirmation' => 'required'
         ];
 
@@ -655,7 +656,7 @@ class SellerController extends Controller
     public function update_password(Request $request)
     {
         $rules = [
-            'new_password' => 'required|confirmed',
+            'new_password' => ['required', 'confirmed', Password::defaults()],
             'new_password_confirmation' => 'required'
         ];
 

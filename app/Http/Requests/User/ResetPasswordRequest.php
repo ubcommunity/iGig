@@ -3,6 +3,7 @@
 namespace App\Http\Requests\User;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class ResetPasswordRequest extends FormRequest
 {
@@ -24,7 +25,7 @@ class ResetPasswordRequest extends FormRequest
   public function rules()
   {
     return [
-      'new_password' => 'required|confirmed',
+      'new_password' => ['required', 'confirmed', Password::defaults()],
       'new_password_confirmation' => 'required'
     ];
   }
