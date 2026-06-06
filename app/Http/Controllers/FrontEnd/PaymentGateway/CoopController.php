@@ -189,7 +189,14 @@ class CoopController extends Controller
             }
 
             if (! $payment->isSettled()) {
-                $result = app(CoopStkService::class)->interpretStatus($payload);
+                // Co-op provides no signature on the callback and the URL secret can
+                // leak (logs/referrer), so the posted body is NOT trusted to decide
+                // payment. Re-confirm server-to-server via the authenticated status
+                // enquiry before settling; a forged callback then cannot settle.
+                $status = app(CoopStkService::class)->queryStatus(
+                    $payment->provider_reference ?: $payment->reference
+                );
+                $result = app(CoopStkService::class)->interpretStatus($status);
                 if ($result['paid']) {
                     $this->settle($payment, $result);
                 }

@@ -30,3 +30,6 @@ REVIEW.md
 
 # DB seed dump — install artifact, may contain seed credentials/PII
 /database/database.sql
+
+# API/credential collections — never commit
+*.postman_collection*.json
