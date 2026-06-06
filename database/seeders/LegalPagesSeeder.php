@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\CustomPage\Page;
 use App\Models\CustomPage\PageContent;
+use App\Models\Footer\QuickLink;
 use App\Models\Language;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -91,6 +92,50 @@ class LegalPagesSeeder extends Seeder
                     'meta_description' => Str::limit(trim(strip_tags($html)), 155),
                 ]);
                 $this->command?->info("Created page: {$slug}");
+            }
+        }
+
+        $this->syncFooterLinks($language);
+    }
+
+    /**
+     * Ensure the footer "Useful Links" point to the four policy pages. Matches
+     * existing rows by URL path suffix (host varies per environment), so it
+     * also repairs the old `terms-of-use` link left by the slug rename.
+     */
+    private function syncFooterLinks(Language $language): void
+    {
+        $links = [
+            ['path' => '/terms-and-conditions', 'title' => 'Terms of Service', 'aliases' => ['/terms-of-use']],
+            ['path' => '/privacy-policy', 'title' => 'Privacy Policy', 'aliases' => []],
+            ['path' => '/refund-and-dispute-policy', 'title' => 'Refund & Dispute Policy', 'aliases' => []],
+            ['path' => '/acceptable-use-policy', 'title' => 'Acceptable Use Policy', 'aliases' => []],
+        ];
+
+        $nextSerial = (int) (QuickLink::where('language_id', $language->id)->max('serial_number') ?? 0);
+
+        foreach ($links as $link) {
+            $paths = array_merge([$link['path']], $link['aliases']);
+
+            $existing = QuickLink::where('language_id', $language->id)
+                ->where(function ($q) use ($paths) {
+                    foreach ($paths as $p) {
+                        $q->orWhere('url', 'like', '%'.$p);
+                    }
+                })
+                ->first();
+
+            if ($existing) {
+                $existing->update(['title' => $link['title'], 'url' => url($link['path'])]);
+                $this->command?->info("Footer link updated: {$link['path']}");
+            } else {
+                QuickLink::create([
+                    'language_id' => $language->id,
+                    'title' => $link['title'],
+                    'url' => url($link['path']),
+                    'serial_number' => ++$nextSerial,
+                ]);
+                $this->command?->info("Footer link added: {$link['path']}");
             }
         }
     }
