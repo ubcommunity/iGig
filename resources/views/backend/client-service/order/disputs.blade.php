@@ -87,14 +87,16 @@
                           </td>
 
                           <td>
-                            <form id="orderStatusForm-{{ $order->id }}" class="d-inline-block"
+                            @if ($order->dispute_reason)
+                              <p class="font-sm mb-1"><strong>{{ __('Reason') }}:</strong> {{ $order->dispute_reason }}</p>
+                            @endif
+                            <form class="d-inline-block"
                               action="{{ route('admin.service_order.disput.update', ['id' => $order->id]) }}"
                               method="post">
                               @csrf
                               <select
-                                class="form-control form-control-sm @if ($order->raise_status == 1) bg-warning text-dark @elseif  ($order->raise_status == 2) bg-success @elseif ($order->raise_status == 3) bg-danger @endif"
-                                name="raise_status"
-                                onchange="document.getElementById('orderStatusForm-{{ $order->id }}').submit()">
+                                class="form-control form-control-sm mb-1 @if ($order->raise_status == 1) bg-warning text-dark @elseif  ($order->raise_status == 2) bg-success @elseif ($order->raise_status == 3) bg-danger @endif"
+                                name="raise_status">
                                 <option value="1" @selected($order->raise_status == 1)>
                                   {{ __('Pending') }}
                                 </option>
@@ -105,6 +107,9 @@
                                   {{ __('Rejected') }}
                                 </option>
                               </select>
+                              <textarea name="dispute_resolution" class="form-control form-control-sm mb-1" rows="2"
+                                placeholder="{{ __('Resolution note (optional)') }}">{{ $order->dispute_resolution }}</textarea>
+                              <button class="btn btn-primary btn-sm">{{ __('Update') }}</button>
                             </form>
                           </td>
                           <td>

@@ -115,10 +115,38 @@
                                         @elseif ($order->raise_status == 3)
                                           <a href="#" class="dropdown-item font-sm">{{ __('Dispute Rejected') }}</a>
                                         @else
-                                          <a href="{{ route('user.service_order.raise_request', ['id' => $order->id, 'status' => 1]) }}"
-                                            class="dropdown-item font-sm">{{ __('Raise Dispute') }}</a>
+                                          <a href="#" class="dropdown-item font-sm" data-toggle="modal"
+                                            data-target="#disputeModal{{ $order->id }}">{{ __('Raise Dispute') }}</a>
                                         @endif
 
+                                      </div>
+                                    </div>
+
+                                    <div class="modal fade" id="disputeModal{{ $order->id }}" tabindex="-1" role="dialog">
+                                      <div class="modal-dialog" role="document">
+                                        <form action="{{ route('user.service_order.raise_dispute', ['id' => $order->id]) }}"
+                                          method="POST">
+                                          @csrf
+                                          <div class="modal-content text-left">
+                                            <div class="modal-header">
+                                              <h5 class="modal-title">{{ __('Raise a Dispute') }}</h5>
+                                              <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            </div>
+                                            <div class="modal-body">
+                                              <p class="font-sm text-muted">
+                                                {{ __('Tell us what went wrong with order') }} #{{ $order->order_number }}.
+                                                {{ __('Our team will review the order and the talent\'s response.') }}
+                                              </p>
+                                              <textarea name="dispute_reason" class="form-control" rows="4" required
+                                                placeholder="{{ __('Describe the issue') }}"></textarea>
+                                            </div>
+                                            <div class="modal-footer">
+                                              <button type="button" class="btn btn-secondary btn-sm"
+                                                data-dismiss="modal">{{ __('Close') }}</button>
+                                              <button type="submit" class="btn btn-primary btn-sm">{{ __('Submit Dispute') }}</button>
+                                            </div>
+                                          </div>
+                                        </form>
                                       </div>
                                     </div>
 

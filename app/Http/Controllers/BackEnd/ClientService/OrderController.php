@@ -115,7 +115,8 @@ class OrderController extends Controller
   {
     $order = ServiceOrder::findOrFail($id);
     $order->update([
-      'raise_status' => $request->raise_status
+      'raise_status' => $request->raise_status,
+      'dispute_resolution' => $request->dispute_resolution,
     ]);
     Session::flash('success', 'Raise disput status has been updated successfully.');
     return back();

@@ -213,6 +213,7 @@ Route::prefix('/user')->middleware(['auth:web', 'account.status', 'change.lang']
   // service orders route
   Route::get('/service-orders', 'FrontEnd\UserController@serviceOrders')->name('user.service_orders')->middleware('isServices');
   Route::get('service-orders/raise-request/{id}/{status}', 'FrontEnd\UserController@raise_request')->name('user.service_order.raise_request');
+  Route::post('service-orders/raise-dispute/{id}', 'FrontEnd\UserController@raiseDispute')->name('user.service_order.raise_dispute')->withoutMiddleware('change.lang');
 
   Route::prefix('/service-order/{id}')->middleware(['has.access', 'isServices'])->group(function () {
     // service order details route
