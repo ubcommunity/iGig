@@ -22,8 +22,17 @@ class SmokeTest extends TestCase
             'blog'                  => ['/blog'],
             'about'                 => ['/about'],
             'pricing'               => ['/pricing'],
-            'signup (job-seeker)'   => ['/signup/job-seeker'],
-            'signup (gig-freelancer)' => ['/signup/gig-freelancer'],
+        ];
+    }
+
+    /** Multi-mode signup forms live under /user/signup/{mode}. */
+    public static function signupModes(): array
+    {
+        return [
+            'job-seeker'     => ['job-seeker'],
+            'gig-freelancer' => ['gig-freelancer'],
+            'both'           => ['both'],
+            'employer'       => ['employer'],
         ];
     }
 
@@ -56,6 +65,23 @@ class SmokeTest extends TestCase
             $response->getStatusCode(),
             [200, 302],
             "Expected {$uri} to render (200) or redirect (302), got {$response->getStatusCode()}"
+        );
+    }
+
+    /**
+     * The signup form for each mode must render its real content (not the empty
+     * fallback response that a wrong path like /signup/{mode} returns).
+     *
+     * @dataProvider signupModes
+     */
+    public function test_signup_form_renders(string $mode): void
+    {
+        $response = $this->get("/user/signup/{$mode}");
+        $response->assertOk();
+        $this->assertStringContainsString(
+            'terms_accepted',
+            $response->getContent(),
+            "Signup form for {$mode} did not render its consent field (empty/fallback response?)."
         );
     }
 
