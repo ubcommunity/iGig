@@ -12,6 +12,9 @@ use Illuminate\Http\Request;
 
 class PaystackController extends Controller
 {
+  /** Presentment currencies Paystack accepts. */
+  private const SUPPORTED_CURRENCIES = ['NGN', 'KES', 'GHS', 'ZAR', 'USD'];
+
   private $api_key;
 
   public function __construct()
@@ -26,9 +29,10 @@ class PaystackController extends Controller
   {
     $currencyInfo = $this->getCurrencyInfo();
 
-    // checking whether the currency is set to 'NGN' or not
-    if ($currencyInfo->base_currency_text !== 'NGN') {
-      return redirect()->back()->with('error', 'Invalid currency for paystack payment.')->withInput();
+    // Paystack supports a fixed set of presentment currencies (NGN, KES, GHS,
+    // ZAR, USD). The base currency must be one of them.
+    if (! in_array($currencyInfo->base_currency_text, self::SUPPORTED_CURRENCIES, true)) {
+      return redirect()->back()->with('error', 'Paystack does not support the configured base currency (' . $currencyInfo->base_currency_text . ').')->withInput();
     }
 
     if ($paymentFor != 'invoice') {
@@ -62,7 +66,8 @@ class PaystackController extends Controller
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_CUSTOMREQUEST  => 'POST',
       CURLOPT_POSTFIELDS     => json_encode([
-        'amount'       => intval($data['grandTotal']) * 100,
+        'amount'       => (int) round(((float) $data['grandTotal']) * 100),
+        'currency'     => $currencyInfo->base_currency_text,
         'email'        => $customerEmail,
         'callback_url' => $notifyURL
       ]),

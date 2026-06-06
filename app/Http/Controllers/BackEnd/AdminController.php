@@ -63,9 +63,19 @@ class AdminController extends Controller
         Auth::guard('admin')->logout();
 
         return redirect()->back();
-      } else {
-        return redirect()->route('admin.dashboard');
       }
+
+      // Password is correct — if 2FA is enabled, drop the session and require
+      // the second factor before granting access.
+      if ($authAdmin->hasTwoFactorEnabled()) {
+        $adminId = $authAdmin->id;
+        Auth::guard('admin')->logout();
+        $request->session()->put('2fa:login_id', $adminId);
+
+        return redirect()->route('admin.2fa.challenge');
+      }
+
+      return redirect()->route('admin.dashboard');
     } else {
       return redirect()->back()->with('alert', 'Oops, username or password does not match!');
     }

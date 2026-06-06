@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Rules\ImageMimeTypeRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class StoreRequest extends FormRequest
 {
@@ -34,7 +35,7 @@ class StoreRequest extends FormRequest
       'email' => 'required|email:rfc|unique:admins',
       'first_name' => 'required',
       'last_name' => 'required',
-      'password' => 'required|confirmed',
+      'password' => ['required', 'confirmed', Password::defaults()],
       'password_confirmation' => 'required'
     ];
   }

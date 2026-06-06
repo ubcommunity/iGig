@@ -2,6 +2,8 @@
 
 namespace App\Http\Helpers;
 
+use Intervention\Image\ImageManagerStatic;
+
 class UploadFile
 {
   /**
@@ -12,6 +14,9 @@ class UploadFile
     'php', 'php3', 'php4', 'php5', 'php7', 'phtml', 'phps', 'phar', 'pht',
     'cgi', 'pl', 'py', 'sh', 'asp', 'aspx', 'jsp', 'exe', 'htaccess', 'svgz',
   ];
+
+  /** Raster types re-encoded to WebP on upload (others are stored unchanged). */
+  protected const WEBP_SOURCE_EXTENSIONS = ['jpg', 'jpeg', 'png'];
 
   /**
    * Derive a safe storage extension: never trust the client extension for
@@ -36,9 +41,14 @@ class UploadFile
   public static function store($directory, $file)
   {
     $directory = public_path($directory);
-    $fileName = uniqid() . '.' . self::safeExtension($file);
 
     @mkdir($directory, 0775, true);
+
+    if (($webp = self::storeAsWebp($directory, $file)) !== null) {
+      return $webp;
+    }
+
+    $fileName = uniqid() . '.' . self::safeExtension($file);
     $file->move($directory, $fileName);
 
     return $fileName;
@@ -49,11 +59,48 @@ class UploadFile
     $directory = public_path($directory);
     @unlink($directory . $oldFile);
 
-    $fileName = uniqid() . '.' . self::safeExtension($newFile);
-
     @mkdir($directory, 0775, true);
+
+    if (($webp = self::storeAsWebp($directory, $newFile)) !== null) {
+      return $webp;
+    }
+
+    $fileName = uniqid() . '.' . self::safeExtension($newFile);
     $newFile->move($directory, $fileName);
 
     return $fileName;
+  }
+
+  /**
+   * Re-encode a JPEG/PNG upload to WebP and save it, returning the new file
+   * name. Returns null when conversion is disabled, the type is not eligible,
+   * GD lacks WebP support, or anything fails — callers then fall back to a
+   * plain move so an upload is never lost to a conversion error.
+   */
+  protected static function storeAsWebp(string $directory, $file): ?string
+  {
+    if (! config('image.webp_enabled', true) || ! function_exists('imagewebp')) {
+      return null;
+    }
+
+    $extension = strtolower((string) $file->getClientOriginalExtension());
+
+    if (! in_array($extension, self::WEBP_SOURCE_EXTENSIONS, true)) {
+      return null;
+    }
+
+    try {
+      $fileName = uniqid() . '.webp';
+      $quality = (int) config('image.webp_quality', 82);
+
+      ImageManagerStatic::configure(['driver' => 'gd']);
+      ImageManagerStatic::make($file->getRealPath())
+        ->encode('webp', $quality)
+        ->save(rtrim($directory, '/') . '/' . $fileName);
+
+      return $fileName;
+    } catch (\Throwable $e) {
+      return null;
+    }
   }
 }

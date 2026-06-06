@@ -28,7 +28,11 @@ class AppServiceProvider extends ServiceProvider
    */
   public function register()
   {
-    //
+    // Baseline password strength applied wherever Password::defaults() is used
+    // (signup, password reset, change-password, seller/admin account creation).
+    \Illuminate\Validation\Rules\Password::defaults(function () {
+      return \Illuminate\Validation\Rules\Password::min(8)->mixedCase()->numbers();
+    });
   }
 
   /**
