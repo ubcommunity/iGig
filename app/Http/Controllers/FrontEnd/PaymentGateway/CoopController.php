@@ -107,13 +107,31 @@ class CoopController extends Controller
             return redirect()->back()->with('error', 'Co-op STK push was not accepted: '.($result['message'] ?? 'unknown error'))->withInput();
         }
 
+        // Bind this reference to the initiating session so only this client
+        // (guest or logged-in) can view/poll it — prevents reference-based IDOR.
+        $request->session()->push('coop_payment_refs', $reference);
+
         return redirect()->route('payments.coop.wait', ['reference' => $reference]);
+    }
+
+    /**
+     * A payment may only be viewed/polled by the session that initiated it
+     * (covers guests) or by the authenticated user who owns it.
+     */
+    protected function authorizePaymentAccess(Request $request, CoopStkPayment $payment): void
+    {
+        $sessionRefs = (array) $request->session()->get('coop_payment_refs', []);
+        $ownedBySession = in_array($payment->reference, $sessionRefs, true);
+        $ownedByUser = $payment->user_id && (int) auth('web')->id() === (int) $payment->user_id;
+
+        abort_unless($ownedBySession || $ownedByUser, 404);
     }
 
     /** Waiting page that polls {status}. */
     public function wait(Request $request, string $reference)
     {
         $payment = CoopStkPayment::where('reference', $reference)->firstOrFail();
+        $this->authorizePaymentAccess($request, $payment);
 
         return view('frontend.payment.coop_wait', [
             'reference' => $reference,
@@ -130,6 +148,7 @@ class CoopController extends Controller
         if (! $payment) {
             return response()->json(['status' => 'failed', 'message' => 'Unknown payment reference.']);
         }
+        $this->authorizePaymentAccess($request, $payment);
 
         if ($payment->isSettled()) {
             return response()->json(['status' => 'completed', 'redirect' => $this->redirectTarget($payment)]);
