@@ -26,6 +26,10 @@ Route::post('/store-subscriber', 'FrontEnd\MiscellaneousController@storeSubscrib
 Route::get('/payments/coop/wait/{reference}', 'FrontEnd\PaymentGateway\CoopController@wait')->name('payments.coop.wait');
 Route::get('/payments/coop/status/{reference}', 'FrontEnd\PaymentGateway\CoopController@status')->name('payments.coop.status');
 Route::post('/payments/coop/callback/{secret}', 'FrontEnd\PaymentGateway\CoopController@callback')->name('payments.coop.callback');
+
+// SEO: sitemap + robots (machine-facing, no language middleware)
+Route::get('/sitemap.xml', 'FrontEnd\SitemapController@index')->name('sitemap');
+Route::get('/robots.txt', 'FrontEnd\SitemapController@robots')->name('robots');
 Route::middleware('change.lang')->group(function () {
   Route::get('/', 'FrontEnd\HomeController@index')->name('index');
   Route::get('/pricing', 'FrontEnd\HomeController@pricing')->name('pricing');
