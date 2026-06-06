@@ -29,6 +29,12 @@ class Kernel extends ConsoleKernel
       ->everyTwoMinutes()
       ->withoutOverlapping()
       ->runInBackground();
+
+    // Nightly database + uploads backup (off-box if BACKUP_DISK is configured).
+    $schedule->command('backup:run')
+      ->dailyAt('02:30')
+      ->withoutOverlapping()
+      ->runInBackground();
   }
 
   /**
