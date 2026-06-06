@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\EmployerProfile;
 use App\Models\JobSeekerProfile;
 use App\Models\Seller;
 use App\Models\SellerInfo;
@@ -87,6 +88,20 @@ class ProfileModeServiceTest extends TestCase
         $modes = $user->fresh()->profile_modes;
         $this->assertContains(ProfileModeService::JOB_SEEKER, $modes);
         $this->assertContains(ProfileModeService::GIG_FREELANCER, $modes);
+    }
+
+    public function test_employer_mode_creates_employer_profile_only(): void
+    {
+        $user = $this->makeUser();
+
+        (new ProfileModeService())->enableModes($user, ProfileModeService::EMPLOYER);
+
+        $this->assertTrue(
+            EmployerProfile::where('user_id', $user->id)->exists(),
+            'Employer mode should create an employer profile'
+        );
+        $this->assertFalse(SellerUserLink::where('user_id', $user->id)->exists());
+        $this->assertFalse(JobSeekerProfile::where('user_id', $user->id)->exists());
     }
 
     public function test_re_enabling_gig_does_not_duplicate_seller(): void

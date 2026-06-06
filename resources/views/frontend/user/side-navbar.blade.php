@@ -6,6 +6,23 @@
           {{ __('Dashboard') }}
         </a>
       </li>
+      @php $authUser = Auth::guard('web')->user(); @endphp
+      @if ($authUser && $authUser->jobSeekerProfile)
+        <li>
+          <a href="{{ route('user.job_seeker_profile.edit') }}"
+            class="{{ request()->routeIs('user.job_seeker_profile.edit') ? 'active' : '' }}">
+            {{ __('Job Seeker Profile') }}
+          </a>
+        </li>
+      @endif
+      @if ($authUser && $authUser->employerProfile)
+        <li>
+          <a href="{{ route('user.employer_profile.edit') }}"
+            class="{{ request()->routeIs('user.employer_profile.edit') ? 'active' : '' }}">
+            {{ __('Employer Profile') }}
+          </a>
+        </li>
+      @endif
       @if ($basicInfo->is_service)
         <li>
           <a href="{{ route('user.service_orders') }}"
@@ -44,8 +61,6 @@
           {{ __('Edit Profile') }}
         </a>
       </li>
-
-      @php $authUser = Auth::guard('web')->user(); @endphp
 
       @if (!is_null($authUser->password))
         <li>

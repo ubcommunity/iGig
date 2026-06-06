@@ -39,7 +39,7 @@ Route::prefix('/admin')->middleware('auth:admin')->group(function () {
   Route::prefix('package')->group(function () {
     // Package Settings routes
     Route::get('/settings', 'BackEnd\PackageController@settings')->name('admin.package.settings');
-    Route::post('/settings', 'BackEnd\PackageController@updateSettings')->name('admin.package.settings');
+    Route::post('/settings', 'BackEnd\PackageController@updateSettings')->name('admin.package.settings.update');
     // Package routes
     Route::get('packages', 'BackEnd\PackageController@index')->name('admin.package.index');
     Route::post('package/upload', 'BackEnd\PackageController@upload')->name('admin.package.upload');
@@ -692,6 +692,15 @@ Route::prefix('/admin')->middleware('auth:admin')->group(function () {
     // registered user route
     Route::get('/registered-users', 'BackEnd\User\UserController@index')->name('admin.user_management.registered_users');
     Route::post('/register-user', 'BackEnd\User\UserController@registerUser')->name('admin.user_management.register_user');
+
+    Route::get('/job-seeker-profiles', 'BackEnd\JobSeekerProfileController@index')->name('admin.job_seeker_profiles.index');
+    Route::get('/job-seeker-profiles-export/partner-ready', 'BackEnd\JobSeekerProfileController@exportPartnerReady')->name('admin.job_seeker_profiles.export_partner_ready');
+    Route::get('/job-seeker-profiles/{id}', 'BackEnd\JobSeekerProfileController@show')->name('admin.job_seeker_profiles.show');
+    Route::post('/job-seeker-profiles/{id}/status', 'BackEnd\JobSeekerProfileController@updateStatus')->name('admin.job_seeker_profiles.update_status');
+
+    Route::get('/employer-profiles', 'BackEnd\EmployerProfileController@index')->name('admin.employer_profiles.index');
+    Route::get('/employer-profiles/{id}', 'BackEnd\EmployerProfileController@show')->name('admin.employer_profiles.show');
+    Route::post('/employer-profiles/{id}/status', 'BackEnd\EmployerProfileController@updateStatus')->name('admin.employer_profiles.update_status');
 
     Route::prefix('/user/{id}')->group(function () {
       Route::post('/update-email-status', 'BackEnd\User\UserController@updateEmailStatus')->name('admin.user_management.user.update_email_status');

@@ -52,7 +52,7 @@
             <form action="{{ route('user.login_submit') }}" method="POST">
               @csrf
               <div class="form-group mb-4">
-                <label>{{ __('Username') . '*' }}</label>
+                <label>{{ __('Username or Email') . '*' }}</label>
                 <input type="text" class="form-control" name="username" value="{{ old('username') }}">
                 @error('username')
                   <p class="text-danger mt-1">{{ $message }}</p>

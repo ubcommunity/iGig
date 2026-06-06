@@ -44,7 +44,40 @@ class User extends Authenticatable
    */
   protected $casts = [
     'email_verified_at' => 'datetime',
+    'profile_modes' => 'array',
   ];
+
+  public function hasProfileMode($mode)
+  {
+    return in_array($mode, $this->profile_modes ?: []);
+  }
+
+  public function jobSeekerProfile()
+  {
+    return $this->hasOne(JobSeekerProfile::class, 'user_id', 'id');
+  }
+
+  public function employerProfile()
+  {
+    return $this->hasOne(EmployerProfile::class, 'user_id', 'id');
+  }
+
+  public function sellerUserLink()
+  {
+    return $this->hasOne(SellerUserLink::class, 'user_id', 'id');
+  }
+
+  public function linkedSeller()
+  {
+    return $this->hasOneThrough(
+      Seller::class,
+      SellerUserLink::class,
+      'user_id',
+      'id',
+      'id',
+      'seller_id'
+    );
+  }
 
   public function productReview()
   {

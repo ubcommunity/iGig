@@ -35,18 +35,7 @@ class SellerController extends Controller
     //signup
     public function signup()
     {
-        $misc = new MiscellaneousController();
-
-        $language = $misc->getLanguage();
-
-        $queryResult['seoInfo'] = $language->seoInfo()->select('meta_keyword_seller_signup', 'meta_description_seller_signup')->first();
-
-        $queryResult['pageHeading'] = $misc->getPageHeading($language);
-
-        $queryResult['breadcrumb'] = $misc->getBreadcrumb();
-
-        $queryResult['recaptchaStatus'] = Basic::query()->pluck('google_recaptcha_status')->first();
-        return view('seller.auth.register', $queryResult);
+        return redirect()->route('user.signup.form', ['mode' => 'gig-freelancer']);
     }
     //create
     public function create(Request $request)

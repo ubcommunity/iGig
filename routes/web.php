@@ -21,6 +21,11 @@ Route::get('/subcheck', 'CronJobController@expired')->name('cron.expired');
 Route::get('/change-language', 'FrontEnd\MiscellaneousController@changeLanguage')->name('change_language');
 
 Route::post('/store-subscriber', 'FrontEnd\MiscellaneousController@storeSubscriber')->name('store_subscriber');
+
+// Co-op Bank STK Push gateway (push-and-poll; used by both service orders and membership)
+Route::get('/payments/coop/wait/{reference}', 'FrontEnd\PaymentGateway\CoopController@wait')->name('payments.coop.wait');
+Route::get('/payments/coop/status/{reference}', 'FrontEnd\PaymentGateway\CoopController@status')->name('payments.coop.status');
+Route::post('/payments/coop/callback/{secret}', 'FrontEnd\PaymentGateway\CoopController@callback')->name('payments.coop.callback');
 Route::middleware('change.lang')->group(function () {
   Route::get('/', 'FrontEnd\HomeController@index')->name('index');
   Route::get('/pricing', 'FrontEnd\HomeController@pricing')->name('pricing');
@@ -167,6 +172,7 @@ Route::prefix('/user')->middleware(['guest:web', 'change.lang'])->group(function
 
   // user redirect to signup page route
   Route::get('/signup', 'FrontEnd\UserController@signup')->name('user.signup');
+  Route::get('/signup/{mode}', 'FrontEnd\UserController@signupForm')->where('mode', 'job-seeker|employer|gig-freelancer|both')->name('user.signup.form');
 
   // user signup submit route
   Route::post('/signup-submit', 'FrontEnd\UserController@signupSubmit')->name('user.signup_submit')->withoutMiddleware('change.lang');
@@ -185,6 +191,15 @@ Route::prefix('/user')->middleware(['auth:web', 'account.status', 'change.lang']
 
   // update profile route
   Route::post('/update-profile', 'FrontEnd\UserController@updateProfile')->name('user.update_profile')->withoutMiddleware('change.lang');
+
+  Route::get('/job-seeker-profile', 'FrontEnd\UserController@editJobSeekerProfile')->name('user.job_seeker_profile.edit');
+  Route::post('/job-seeker-profile', 'FrontEnd\UserController@updateJobSeekerProfile')->name('user.job_seeker_profile.update')->withoutMiddleware('change.lang');
+  Route::post('/enable-job-seeker-profile', 'FrontEnd\UserController@enableJobSeekerMode')->name('user.profile_modes.enable_job_seeker');
+  Route::post('/enable-gig-freelancer-profile', 'FrontEnd\UserController@enableGigFreelancerMode')->name('user.profile_modes.enable_gig_freelancer');
+
+  Route::get('/employer-profile', 'FrontEnd\UserController@editEmployerProfile')->name('user.employer_profile.edit');
+  Route::post('/employer-profile', 'FrontEnd\UserController@updateEmployerProfile')->name('user.employer_profile.update')->withoutMiddleware('change.lang');
+  Route::post('/enable-employer-profile', 'FrontEnd\UserController@enableEmployerMode')->name('user.profile_modes.enable_employer');
 
   Route::middleware('exists.password')->group(function () {
     // change password route

@@ -102,42 +102,26 @@
                 </form>
               </div>
             </div>
-            <div class="item">
-              <div class="dropdown">
-                <button class="btn btn-sm btn-outline rounded-1 dropdown-toggle" type="button"
-                  data-bs-toggle="dropdown" aria-expanded="false">
-                  <span>{{ __('Talent') }}</span>
-                </button>
-                <ul class="dropdown-menu">
-                  @guest('seller')
-                    <li><a class="dropdown-item" href="{{ route('seller.login') }}">{{ __('Login') }}</a></li>
-                    <li><a class="dropdown-item" href="{{ route('seller.signup') }}">{{ __('Signup') }}</a></li>
-                  @endguest
-                  @auth('seller')
-                    <li><a class="dropdown-item" href="{{ route('seller.dashboard') }}">{{ __('Dashboard') }}</a></li>
-                    <li><a class="dropdown-item" href="{{ route('seller.logout') }}">{{ __('Logout') }}</a></li>
-                  @endauth
-                </ul>
+            @guest('web')
+              @guest('seller')
+                <div class="item">
+                  <a class="btn btn-sm btn-outline rounded-1" href="{{ route('user.login') }}">{{ __('Login') }}</a>
+                </div>
+                <div class="item">
+                  <a class="btn btn-sm btn-primary rounded-1" href="{{ route('user.signup') }}">{{ __('Signup') }}</a>
+                </div>
+              @endguest
+            @endguest
+            @auth('web')
+              <div class="item">
+                <a class="btn btn-sm btn-primary rounded-1" href="{{ route('user.dashboard') }}">{{ __('Dashboard') }}</a>
               </div>
-            </div>
-            <div class="item">
-              <div class="dropdown">
-                <button class="btn btn-sm btn-primary rounded-1 dropdown-toggle" type="button"
-                  data-bs-toggle="dropdown" aria-expanded="false">
-                  <span>{{ __('Client') }}</span>
-                </button>
-                <ul class="dropdown-menu">
-                  @guest('web')
-                    <li><a class="dropdown-item" href="{{ route('user.login') }}">{{ __('Login') }}</a></li>
-                    <li><a class="dropdown-item" href="{{ route('user.signup') }}">{{ __('Signup') }}</a></li>
-                  @endguest
-                  @auth('web')
-                    <li><a class="dropdown-item" href="{{ route('user.dashboard') }}">{{ __('Dashboard') }}</a></li>
-                    <li><a class="dropdown-item" href="{{ route('user.logout') }}">{{ __('Logout') }}</a></li>
-                  @endauth
-                </ul>
+            @endauth
+            @auth('seller')
+              <div class="item">
+                <a class="btn btn-sm btn-outline rounded-1" href="{{ route('seller.dashboard') }}">{{ __('Gig Dashboard') }}</a>
               </div>
-            </div>
+            @endauth
           </div>
         </nav>
       </div>

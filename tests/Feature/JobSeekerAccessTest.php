@@ -19,4 +19,14 @@ class JobSeekerAccessTest extends TestCase
     {
         $this->get(route('admin.job_seeker_profiles.index'))->assertRedirect();
     }
+
+    public function test_guest_cannot_view_own_employer_profile(): void
+    {
+        $this->get(route('user.employer_profile.edit'))->assertRedirect();
+    }
+
+    public function test_guest_cannot_view_admin_employer_profiles(): void
+    {
+        $this->get(route('admin.employer_profiles.index'))->assertRedirect();
+    }
 }

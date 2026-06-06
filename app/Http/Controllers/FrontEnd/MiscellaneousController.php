@@ -88,6 +88,8 @@ class MiscellaneousController extends Controller
       $pageHeading = $language->pageName()->select('login_page_title')->first();
     } else if (URL::current() == Route::is('user.signup')) {
       $pageHeading = $language->pageName()->select('signup_page_title')->first();
+    } else if (Route::is('user.signup.form')) {
+      $pageHeading = $language->pageName()->select('signup_page_title')->first();
     } else if (URL::current() == Route::is('user.forget_password')) {
       $pageHeading = $language->pageName()->select('forget_password_page_title')->first();
     } else if (URL::current() == Route::is('services')) {
