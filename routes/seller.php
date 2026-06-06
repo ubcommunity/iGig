@@ -10,16 +10,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('seller')->middleware('change.lang', 'guest:seller')->group(function () {
   Route::get('/signup', 'Seller\SellerController@signup')->name('seller.signup');
-  Route::post('/signup/submit', 'Seller\SellerController@create')->name('seller.signup_submit');
+  Route::post('/signup/submit', 'Seller\SellerController@create')->name('seller.signup_submit')->middleware('throttle:10,1');
   Route::get('/login', 'Seller\SellerController@login')->name('seller.login');
-  Route::post('/login/submit', 'Seller\SellerController@authentication')->name('seller.login_submit');
+  Route::post('/login/submit', 'Seller\SellerController@authentication')->name('seller.login_submit')->middleware('throttle:6,1');
 
   Route::get('/email/verify', 'Seller\SellerController@confirm_email');
 
   Route::get('/forget-password', 'Seller\SellerController@forget_passord')->name('seller.forget.password');
-  Route::post('/send-forget-mail', 'Seller\SellerController@forget_mail')->name('seller.forget.mail');
+  Route::post('/send-forget-mail', 'Seller\SellerController@forget_mail')->name('seller.forget.mail')->middleware('throttle:5,1');
   Route::get('/reset-password', 'Seller\SellerController@reset_password')->name('seller.reset.password');
-  Route::post('/update-forget-password', 'Seller\SellerController@update_password')->name('seller.update-forget-password');
+  Route::post('/update-forget-password', 'Seller\SellerController@update_password')->name('seller.update-forget-password')->middleware('throttle:6,1');
 });
 
 
