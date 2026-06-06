@@ -33,3 +33,8 @@ REVIEW.md
 
 # API/credential collections — never commit
 *.postman_collection*.json
+
+# Invoices are generated to private storage (storage/app/invoices) since P0-1b;
+# never track generated/seed invoice PDFs in the public web root.
+/public/assets/file/invoices/*
+!/public/assets/file/invoices/.gitkeep
