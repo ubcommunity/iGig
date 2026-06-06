@@ -3,7 +3,9 @@
 namespace App\Http\Requests\User;
 
 use App\Models\BasicSettings\Basic;
+use App\Rules\NoControlCharsRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class SignupRequest extends FormRequest
 {
@@ -31,9 +33,9 @@ class SignupRequest extends FormRequest
       'first_name' => 'required|max:255',
       'last_name' => 'required|max:255',
       'username' => 'required_unless:profile_mode,employer|nullable|unique:users|max:255',
-      'email_address' => 'required|email:rfc|unique:users|max:255',
+      'email_address' => ['required', 'email:rfc', 'unique:users', 'max:255', new NoControlCharsRule()],
       'phone_number' => 'required|max:255',
-      'password' => 'required|confirmed',
+      'password' => ['required', 'confirmed', Password::defaults()],
       'password_confirmation' => 'required',
       'representative_position' => 'required_if:profile_mode,employer|nullable|max:255',
       'company_name' => 'required_if:profile_mode,employer|nullable|max:255',
@@ -43,7 +45,7 @@ class SignupRequest extends FormRequest
       'website' => 'nullable|max:255',
       'hear_about' => 'nullable|max:255',
       'contact_person' => 'required_if:profile_mode,employer|nullable|max:255',
-      'notification_email' => 'required_if:profile_mode,employer|nullable|email|max:255',
+      'notification_email' => ['required_if:profile_mode,employer', 'nullable', 'email', 'max:255', new NoControlCharsRule()],
       'country_code' => 'nullable|max:255',
       'company_phone' => 'required_if:profile_mode,employer|nullable|max:255',
       'country' => 'required_if:profile_mode,employer|nullable|max:255',
