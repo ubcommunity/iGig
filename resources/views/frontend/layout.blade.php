@@ -12,6 +12,24 @@
 
   {{-- title --}}
   <title>@yield('pageHeading') {{ '| ' . $websiteInfo->website_title }}</title>
+
+  {{-- canonical + social sharing (Open Graph / Twitter) --}}
+  @php
+    $seoShareImage = asset('assets/img/' . ($websiteInfo->logo ?: $websiteInfo->favicon));
+    $seoTitle = trim(trim($__env->yieldContent('pageHeading')) . ' | ' . $websiteInfo->website_title, ' |');
+  @endphp
+  <link rel="canonical" href="{{ url()->current() }}">
+  <meta property="og:site_name" content="{{ $websiteInfo->website_title }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ $seoTitle }}">
+  <meta property="og:description" content="@yield('metaDescription')">
+  <meta property="og:url" content="{{ url()->current() }}">
+  <meta property="og:image" content="{{ $seoShareImage }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ $seoTitle }}">
+  <meta name="twitter:description" content="@yield('metaDescription')">
+  <meta name="twitter:image" content="{{ $seoShareImage }}">
+
   <!-- Favicon -->
   <link rel="shortcut icon" href="{{ asset('assets/img/' . $websiteInfo->favicon) }}" type="image/x-icon">
   {{-- include styles --}}
@@ -33,6 +51,30 @@
       opacity: {{ $basicInfo->breadcrumb_overlay_opacity }};
     }
   </style>
+
+  {{-- structured data --}}
+  <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $websiteInfo->website_title,
+        'url' => url('/'),
+        'logo' => $seoShareImage ?? asset('assets/img/' . $websiteInfo->favicon),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+  </script>
+  <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => $websiteInfo->website_title,
+        'url' => url('/'),
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => url('/search-service') . '?search={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+  </script>
 </head>
 
 <body>
