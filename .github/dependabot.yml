@@ -11,7 +11,6 @@ version: 2
 #   - barryvdh/laravel-dompdf  -> v3 affects invoice PDF rendering
 #   - laravel/tinker           -> v3 needs Laravel 11+
 #   - phpmailer/phpmailer      -> v7 is a breaking major
-#   - axios (npm)              -> 1.x API change (only matters once Mix->Vite lands)
 updates:
   # PHP / Laravel dependencies (this is what surfaces advisories like the
   # Laravel framework CVEs — previously not tracked).
@@ -39,22 +38,8 @@ updates:
       - dependency-name: "phpmailer/phpmailer"
         update-types: ["version-update:semver-major"]
 
-  # Front-end / build toolchain dependencies.
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 10
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      npm:
-        patterns:
-          - "*"
-    ignore:
-      - dependency-name: "axios"
-        update-types: ["version-update:semver-major"]
+  # (No npm ecosystem: the unused Laravel Mix toolchain was removed — the app
+  # serves pre-built static assets from public/assets, so there is no JS build.)
 
   # GitHub Actions used by the CI workflow.
   - package-ecosystem: "github-actions"
