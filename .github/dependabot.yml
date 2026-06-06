@@ -2,6 +2,16 @@ version: 2
 
 # Weekly, grouped dependency updates. Grouping keeps it to one PR per
 # ecosystem per week instead of a flood of single-package PRs.
+#
+# Major bumps for tightly-coupled libraries are IGNORED here so the weekly PRs
+# stay safely auto-mergeable (patches/minors only). Those majors require code
+# changes and are done as deliberate, coordinated upgrades instead:
+#   - laravel/framework        -> the planned Laravel 12 upgrade (also the CVE fix)
+#   - intervention/image       -> v4 drops ImageManagerStatic (used by the WebP pipeline)
+#   - barryvdh/laravel-dompdf  -> v3 affects invoice PDF rendering
+#   - laravel/tinker           -> v3 needs Laravel 11+
+#   - phpmailer/phpmailer      -> v7 is a breaking major
+#   - axios (npm)              -> 1.x API change (only matters once Mix->Vite lands)
 updates:
   # PHP / Laravel dependencies (this is what surfaces advisories like the
   # Laravel framework CVEs — previously not tracked).
@@ -17,6 +27,17 @@ updates:
       composer:
         patterns:
           - "*"
+    ignore:
+      - dependency-name: "laravel/framework"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "intervention/image"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "barryvdh/laravel-dompdf"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "laravel/tinker"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "phpmailer/phpmailer"
+        update-types: ["version-update:semver-major"]
 
   # Front-end / build toolchain dependencies.
   - package-ecosystem: "npm"
@@ -31,6 +52,9 @@ updates:
       npm:
         patterns:
           - "*"
+    ignore:
+      - dependency-name: "axios"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions used by the CI workflow.
   - package-ecosystem: "github-actions"
