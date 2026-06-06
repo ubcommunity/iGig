@@ -42,7 +42,7 @@ class UserController extends Controller
   {
     $request->validate([
       'username' => 'required|unique:users|max:255',
-      'email_address' => 'required|email:rfc,dns|unique:users|max:255',
+      'email_address' => 'required|email:rfc|unique:users|max:255',
       'password' => 'required|confirmed',
       'password_confirmation' => 'required',
     ]);

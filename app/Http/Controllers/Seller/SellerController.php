@@ -588,7 +588,7 @@ class SellerController extends Controller
         $rules = [
             'email' => [
                 'required',
-                'email:rfc,dns',
+                'email:rfc',
                 new MatchEmailRule('seller')
             ]
         ];

@@ -32,7 +32,7 @@ class OrderProcessRequest extends FormRequest
 
     $ruleArray = [
       'name' => 'required',
-      'email_address' => 'required|email:rfc,dns'
+      'email_address' => 'required|email:rfc'
     ];
 
     foreach ($inputFields as $inputField) {

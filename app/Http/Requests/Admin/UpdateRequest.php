@@ -35,7 +35,7 @@ class UpdateRequest extends FormRequest
       ],
       'email' => [
         'required',
-        'email:rfc,dns',
+        'email:rfc',
         Rule::unique('admins')->ignore($this->id)
       ],
       'first_name' => 'required',
