@@ -280,6 +280,10 @@ Route::prefix('/admin')->middleware('guest:admin')->group(function () {
 
   // send mail to admin for forget password route
   Route::post('/mail-for-forget-password', 'BackEnd\AdminController@forgetPasswordMail')->name('admin.mail_for_forget_password')->middleware('throttle:5,1');
+
+  // two-factor login challenge (password verified, awaiting second factor)
+  Route::get('/two-factor/challenge', 'BackEnd\Auth\TwoFactorController@challenge')->name('admin.2fa.challenge');
+  Route::post('/two-factor/challenge', 'BackEnd\Auth\TwoFactorController@verifyChallenge')->name('admin.2fa.verify')->middleware('throttle:6,1');
 });
 
 

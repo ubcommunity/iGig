@@ -79,5 +79,6 @@ class Kernel extends HttpKernel
     'Deactive' => \App\Http\Middleware\Deactive::class,
     'EmailStatus' => \App\Http\Middleware\EmailStatus::class,
     'limit_check' => \App\Http\Middleware\LimitCheckPermission::class,
+    'twofactor.stepup' => \App\Http\Middleware\EnsureTwoFactorStepUp::class,
   ];
 }
