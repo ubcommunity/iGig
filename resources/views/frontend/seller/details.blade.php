@@ -25,6 +25,11 @@
           <div class="breadcrumbs-title text-center">
             <h3>
               {{ $seller->username }}
+              @if ($seller->isVerified())
+                <span class="badge badge-success" title="{{ __('Identity verified by iGig') }}">
+                  <i class="fas fa-check-circle"></i> {{ __('Verified') }}
+                </span>
+              @endif
             </h3>
             <ul class="breadcumb-link justify-content-center">
               <li><a href="{{ route('index') }}">{{ __('Home') }}</a></li>

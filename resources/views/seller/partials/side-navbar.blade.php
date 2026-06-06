@@ -32,6 +32,12 @@
               </li>
 
               <li>
+                <a href="{{ route('seller.verification') }}">
+                  <span class="link-collapse">Account Verification</span>
+                </a>
+              </li>
+
+              <li>
                 <a href="{{ route('seller.change_password') }}">
                   <span class="link-collapse">Change Password</span>
                 </a>

@@ -24,6 +24,7 @@ use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
@@ -390,6 +391,42 @@ class SellerController extends Controller
         $information['languages'] = Language::get();
         $information['seller'] = Auth::guard('seller')->user();
         return view('seller.auth.edit-profile', $information);
+    }
+
+    public function verification()
+    {
+        $information['seller'] = Auth::guard('seller')->user();
+        return view('seller.auth.verification', $information);
+    }
+
+    public function submitVerification(Request $request)
+    {
+        $request->validate([
+            'verification_id_type'  => 'required|in:national_id,passport,driving_license,business_registration',
+            'verification_document' => 'required|mimes:pdf,jpg,jpeg,png|max:5120',
+        ]);
+
+        $seller = Auth::guard('seller')->user();
+
+        if (in_array($seller->verification_status, ['pending', 'verified'], true)) {
+            return redirect()->back()->with('error', 'Your verification is already ' . $seller->verification_status . '.');
+        }
+
+        // ID documents are sensitive PII — store on the private 'local' disk.
+        if ($seller->verification_document) {
+            Storage::disk('local')->delete('seller-verifications/' . $seller->verification_document);
+        }
+        $docName = uniqid() . '.' . $request->file('verification_document')->getClientOriginalExtension();
+        $request->file('verification_document')->storeAs('seller-verifications', $docName, 'local');
+
+        $seller->verification_id_type      = $request->verification_id_type;
+        $seller->verification_document     = $docName;
+        $seller->verification_status       = 'pending';
+        $seller->verification_note         = null;
+        $seller->verification_submitted_at = now();
+        $seller->save();
+
+        return redirect()->back()->with('success', 'Verification submitted. Our team will review it shortly.');
     }
     public function recipient_mail()
     {

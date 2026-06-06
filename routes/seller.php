@@ -30,6 +30,9 @@ Route::prefix('seller')->middleware('auth:seller', 'EmailStatus:seller', 'Deacti
   Route::post('/update-password', 'Seller\SellerController@updated_password')->name('seller.update_password');
   Route::get('/edit-profile', 'Seller\SellerController@edit_profile')->name('seller.edit.profile');
   Route::post('/profile/update', 'Seller\SellerController@update_profile')->name('seller.update_profile');
+
+  Route::get('/verification', 'Seller\SellerController@verification')->name('seller.verification');
+  Route::post('/verification', 'Seller\SellerController@submitVerification')->name('seller.verification.submit');
   Route::get('/logout', 'Seller\SellerController@logout')->name('seller.logout');
   Route::get('/recipient-mail', 'Seller\SellerController@recipient_mail')->name('seller.recipient_mail');
   Route::post('/update/recipient-mail', 'Seller\SellerController@update_recipient_mail')->name('seller.update_recipient_mail');

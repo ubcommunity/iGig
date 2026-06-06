@@ -767,6 +767,11 @@ Route::prefix('/admin')->middleware('auth:admin')->group(function () {
 
     Route::get('/registered-sellers', 'BackEnd\SellerManagementController@index')->name('admin.seller_management.registered_seller');
 
+    Route::get('/verifications', 'BackEnd\SellerVerificationController@index')->name('admin.seller_verifications.index');
+    Route::get('/verifications/{id}/document', 'BackEnd\SellerVerificationController@download')->name('admin.seller_verifications.document');
+    Route::post('/verifications/{id}/approve', 'BackEnd\SellerVerificationController@approve')->name('admin.seller_verifications.approve');
+    Route::post('/verifications/{id}/reject', 'BackEnd\SellerVerificationController@reject')->name('admin.seller_verifications.reject');
+
     Route::prefix('/seller/{id}')->group(function () {
       Route::post('/update-account-status', 'BackEnd\SellerManagementController@updateAccountStatus')->name('admin.seller_management.seller.update_account_status');
 
