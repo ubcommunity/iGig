@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('/admin')->middleware('auth:admin')->group(function () {
+Route::prefix('/admin')->middleware(['auth:admin', 'flush.public.cache'])->group(function () {
   // admin redirect to dashboard route
   Route::get('/dashboard', 'BackEnd\AdminController@redirectToDashboard')->name('admin.dashboard');
   Route::get('/transcation', 'BackEnd\AdminController@transcation')->name('admin.transcation')->middleware('permission:Transactions');
