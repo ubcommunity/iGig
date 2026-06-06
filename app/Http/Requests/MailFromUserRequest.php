@@ -28,7 +28,7 @@ class MailFromUserRequest extends FormRequest
 
     return [
       'name' => 'required',
-      'email' => 'required|email:rfc,dns',
+      'email' => 'required|email:rfc',
       'subject' => 'required',
       'message' => 'required',
       'g-recaptcha-response' => $googleRecaptchaStatus == 1 ? 'required|captcha' : ''

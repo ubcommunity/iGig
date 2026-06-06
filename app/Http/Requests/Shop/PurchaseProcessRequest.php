@@ -26,7 +26,7 @@ class PurchaseProcessRequest extends FormRequest
     $ruleArray = [
       'billing_first_name' => 'required',
       'billing_last_name' => 'required',
-      'billing_email_address' => 'required|email:rfc,dns',
+      'billing_email_address' => 'required|email:rfc',
       'billing_phone_number' => 'required',
       'billing_address' => 'required',
       'billing_city' => 'required',

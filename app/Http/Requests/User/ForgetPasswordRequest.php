@@ -27,7 +27,7 @@ class ForgetPasswordRequest extends FormRequest
     return [
       'email_address' => [
         'required',
-        'email:rfc,dns',
+        'email:rfc',
         new MatchEmailRule('user')
       ]
     ];

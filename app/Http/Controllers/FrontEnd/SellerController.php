@@ -192,7 +192,7 @@ class SellerController extends Controller
     {
         $rules = [
             'name' => 'required',
-            'email' => 'required|email:rfc,dns',
+            'email' => 'required|email:rfc',
             'subject' => 'required',
             'message' => 'required'
         ];

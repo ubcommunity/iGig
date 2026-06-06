@@ -31,7 +31,7 @@ class SignupRequest extends FormRequest
       'first_name' => 'required|max:255',
       'last_name' => 'required|max:255',
       'username' => 'required_unless:profile_mode,employer|nullable|unique:users|max:255',
-      'email_address' => 'required|email:rfc,dns|unique:users|max:255',
+      'email_address' => 'required|email:rfc|unique:users|max:255',
       'phone_number' => 'required|max:255',
       'password' => 'required|confirmed',
       'password_confirmation' => 'required',

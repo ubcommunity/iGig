@@ -37,7 +37,7 @@ class MiscellaneousController extends Controller
   public function storeSubscriber(Request $request)
   {
     $rules = [
-      'email_id' => 'required|email:rfc,dns|unique:subscribers'
+      'email_id' => 'required|email:rfc|unique:subscribers'
     ];
 
     $messages = [

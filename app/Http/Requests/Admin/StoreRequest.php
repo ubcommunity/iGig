@@ -31,7 +31,7 @@ class StoreRequest extends FormRequest
       ],
       'role_id' => 'required',
       'username' => 'required|max:255|unique:admins',
-      'email' => 'required|email:rfc,dns|unique:admins',
+      'email' => 'required|email:rfc|unique:admins',
       'first_name' => 'required',
       'last_name' => 'required',
       'password' => 'required|confirmed',

@@ -82,7 +82,7 @@ class AdminController extends Controller
     $rules = [
       'email' => [
         'required',
-        'email:rfc,dns',
+        'email:rfc',
         new MatchEmailRule('admin')
       ]
     ];
@@ -363,7 +363,7 @@ class AdminController extends Controller
 
     $rules['email'] = [
       'required',
-      'email:rfc,dns',
+      'email:rfc',
       Rule::unique('admins')->ignore($admin->id)
     ];
 

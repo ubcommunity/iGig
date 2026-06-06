@@ -460,6 +460,10 @@
                 @endif
 
                 @if ($quoteBtnStatus == 0)
+                  <p class="font-sm text-muted mb-2">
+                    <i class="fas fa-shield-alt text-success"></i>
+                    {{ __('Buyer protection: your payment is held by iGig and released to the talent only after the order is completed. If something goes wrong, you can raise a dispute.') }}
+                  </p>
                   <button class="btn btn-lg btn-primary radius-sm w-100" id="payment-form-btn">
                     {{ $quoteBtnStatus == 0 ? __('Place Order') : __('Submit') }}
                   </button>
